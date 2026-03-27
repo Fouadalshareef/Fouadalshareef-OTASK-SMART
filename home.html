@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الرئيسية - Smart Coach</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <script src="assets/js/main.js" defer></script>
+    <script src="assets/js/engine.js" defer></script>
+    <style>
+        .post-menu-overlay {
+            display: none;
+            position: absolute;
+            top: 35px;
+            left: 0;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            z-index: 500;
+            width: 220px;
+            border: 1px solid #f0f2f5;
+            padding: 8px;
+            animation: menuFade 0.2s ease-out;
+        }
+
+        @keyframes menuFade {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .post-menu-item {
+            padding: 12px 15px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-dark);
+            cursor: pointer;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: 0.2s;
+            text-align: right;
+        }
+
+        .post-menu-item:hover {
+            background: #f8faff;
+            color: var(--primary-blue);
+        }
+
+        .post-menu-item.danger {
+            color: #ef4444;
+        }
+
+        .post-menu-item.danger:hover {
+            background: #fef2f2;
+        }
+
+        .report-modal-backdrop {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            z-index: 3000;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="sidebar-placeholder"></div>
+    <div class="main-container">
+        <div id="header-placeholder"></div>
+        <main class="content-padding">
+            <div class="feed-grid">
+                <div class="feed-main">
+                    <div class="dummy-publisher">
+                        <div id="compAvatar"></div>
+                        <div class="dummy-input" onclick="openPostModal()">بماذا تفكر اليوم؟</div>
+                    </div>
+                    <div class="feed-stream" id="feedContainer"></div>
+                </div>
+                <div class="feed-side">
+                    <div class="card" style="padding: 20px;">
+                        <h3
+                            style="margin-bottom: 20px; font-size: 16px; border-bottom: 2px solid var(--border-soft); padding-bottom: 12px; text-align: center;">
+                            ملخص النشاط</h3>
+                        <div style="display: flex; flex-direction: column; gap: 15px;">
+                            <div
+                                style="display: flex; justify-content: space-between; align-items: center; padding: 15px; background: #f8faff; border-radius: 12px; border: 1px solid #eef2ff;">
+                                <span style="font-size: 13px; color: var(--m); font-weight: 700;">الأصدقاء</span>
+                                <p id="friendsCount"
+                                    style="font-weight: 800; font-size: 18px; color: var(--primary-blue); ">
+                                    0 صديق </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    </main>
+    </div>
+
+    <div id="contactModal" class="modal-overlay" style="display: none; align-items: center; justify-content: center; z-index: 2000;">
+        <div class="modal-card" style="width: 400px; padding: 30px;">
+            <h3 style="margin-bottom: 20px; color: var(--primary-blue); font-weight: 800;">أرسل استفسارك للإدارة</h3>
+            <textarea id="contactText"
+                style="width: 100%; min-height: 120px; padding: 15px; border: 1.5px solid #eee; border-radius: 12px; margin-bottom: 20px; outline: none; font-family: inherit;"
+                placeholder="اكتب رسالتك هنا..."></textarea>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn-primary" onclick="submitInquiry()" style="flex: 1; font-weight: 800;">إرسال الآن</button>
+                <button class="btn-cancel" onclick="closeContactModal()" style="flex: 1;">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Post Modal -->
+    <div id="reportModal" class="report-modal-backdrop">
+        <div class="modal-card" style="width: 420px; padding: 30px; border-radius: 25px;">
+            <h3 style="margin-bottom: 15px; font-weight: 800; color: #1e293b; text-align: right;">الإبلاغ عن المحتوى 🚩</h3>
+            <p style="font-size: 13px; color: var(--m); margin-bottom: 20px; text-align: right;">يسعدنا مساعدتك في الحفاظ على سلامة المجتمع. ما هو سبب البلاغ؟</p>
+            
+            <select id="reportReason" style="width:100%; padding:12px; border:1px solid #eee; border-radius:12px; margin-bottom:15px; font-family:inherit; outline:none; direction:rtl;">
+                <option value="spam">محتوى غير مرغوب فيه (Spam)</option>
+                <option value="harassment">تحرش أو إهانة</option>
+                <option value="fake">معلومات مضللة أو كاذبة</option>
+                <option value="hate">خطاب كراهية</option>
+                <option value="other">سبب آخر...</option>
+            </select>
+            
+            <textarea id="reportDetails" style="width: 100%; min-height: 100px; padding: 15px; border: 1px solid #eee; border-radius: 12px; margin-bottom: 20px; outline: none; font-family: inherit; resize:none; direction:rtl;" placeholder="اكتب تفاصيل إضافية تساعدنا على الفهم..."></textarea>
+            
+            <div style="display: flex; gap: 10px;">
+                <button class="btn-primary" onclick="submitReportAction()" style="flex: 1; font-weight: 800; background:#ef4444;">تأكيد البلاغ</button>
+                <button class="btn-cancel" onclick="closeReportModal()" style="flex: 1;">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openContactModal() { document.getElementById('contactModal').style.display = 'flex'; }
+        function closeContactModal() { document.getElementById('contactModal').style.display = 'none'; }
+
+        function submitInquiry() {
+            const text = document.getElementById('contactText').value.trim();
+            if (!text) return;
+            const me = norm();
+            const inq = {
+                name: me.name,
+                email: me.email,
+                message: text,
+                date: new Date().toISOString()
+            };
+            const list = JSON.parse(localStorage.getItem('smartCoachAdminInquiries')) || [];
+            list.unshift(inq);
+            localStorage.setItem('smartCoachAdminInquiries', JSON.stringify(list));
+
+            document.getElementById('contactText').value = '';
+            closeContactModal();
+            alert('تم استلام رسالتك بنجاح، فريق الإدارة سيقوم بالرد قريباً.');
+        }
+
+        // --- Content Moderation Logic ---
+        function togglePostActions(id) {
+            const menu = document.getElementById(`menu-${id}`);
+            const allMenus = document.querySelectorAll('.post-menu-overlay');
+            allMenus.forEach(m => { if(m.id !== `menu-${id}`) m.style.display='none'; });
+            menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+            
+            // Close menu if click elsewhere
+            const closeMenu = (e) => {
+                if (!menu.contains(e.target) && !e.target.closest('.fas.fa-ellipsis-h') && !e.target.closest('.fas.fa-ellipsis-v')) {
+                    menu.style.display = 'none';
+                    document.removeEventListener('click', closeMenu);
+                }
+            };
+            setTimeout(() => document.addEventListener('click', closeMenu), 0);
+        }
+
+        function hidePost(id) {
+            const me = norm();
+            const muted = JSON.parse(localStorage.getItem(`smartCoachMuted_${me.email}`)) || { posts: [], accounts: [] };
+            muted.posts.push(id);
+            localStorage.setItem(`smartCoachMuted_${me.email}`, JSON.stringify(muted));
+            renderHomeFeed();
+        }
+
+        function muteAccount(email) {
+            if(!confirm('هل تود حقاً عدم رؤية أي منشورات من هذا الحساب مستقبلاً؟')) return;
+            const me = norm();
+            const muted = JSON.parse(localStorage.getItem(`smartCoachMuted_${me.email}`)) || { posts: [], accounts: [] };
+            muted.accounts.push(email);
+            localStorage.setItem(`smartCoachMuted_${me.email}`, JSON.stringify(muted));
+            renderHomeFeed();
+        }
+
+        function openReportModal(targetId, targetEmail) {
+            window.reportingTarget = { id: targetId, email: targetEmail };
+            document.getElementById('reportModal').style.display = 'flex';
+            // Hide menu
+            const menu = document.getElementById(`menu-${targetId}`);
+            if(menu) menu.style.display = 'none';
+        }
+
+        function closeReportModal() {
+            document.getElementById('reportModal').style.display = 'none';
+        }
+
+        function submitReportAction() {
+            const reason = document.getElementById('reportReason').value;
+            const details = document.getElementById('reportDetails').value.trim();
+            const me = norm();
+
+            if(!reason) { alert('يرجى اختيار سبب البلاغ'); return; }
+
+            const report = {
+                id: Date.now(),
+                timestamp: new Date().toISOString(),
+                reporter: me.name,
+                reporterEmail: me.email,
+                targetId: window.reportingTarget.id,
+                targetUserEmail: window.reportingTarget.email,
+                reason: reason + (details ? `: ${details}` : ''),
+                status: 'pending'
+            };
+
+            const reports = JSON.parse(localStorage.getItem('smartCoachReports')) || [];
+            reports.unshift(report);
+            localStorage.setItem('smartCoachReports', JSON.stringify(reports));
+
+            alert('تم إرسال البلاغ بنجاح وسيقوم المسؤول بمراجعته في أقرب وقت. شكراً لمساهمتكم.');
+            closeReportModal();
+            hidePost(window.reportingTarget.id);
+        }
+
+        function deletePostLocal(id) {
+            if(!confirm('هل أنت متأكد من حذف منشورك نهائياً؟')) return;
+            const posts = getPosts();
+            const filtered = posts.filter(p => p.id != id);
+            localStorage.setItem('all_posts', JSON.stringify(filtered));
+            
+            // Also update plans if it's a plan
+            const plans = JSON.parse(localStorage.getItem('smartCoachPlans')) || [];
+            const filteredPlans = plans.filter(p => p.id != id);
+            localStorage.setItem('smartCoachPlans', JSON.stringify(filteredPlans));
+            
+            renderHomeFeed();
+        }
+
+        let expandedPlans = new Set();
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadComponents('home');
+            setTimeout(() => { initId(); updateStats(); renderHomeFeed(); }, 100);
+        });
+
+        function updateStats() {
+            const user = norm();
+            const fList = JSON.parse(localStorage.getItem(`smartCoachFriends_${user.email}`)) || [];
+            if (document.getElementById('friendsCount')) document.getElementById('friendsCount').innerText = fList.length;
+        }
+
+        function renderHomeFeed() {
+            const container = document.getElementById('feedContainer');
+            if (typeof loadSocialFeed !== 'function') return;
+            const me = norm();
+            const allUsers = JSON.parse(localStorage.getItem('smartCoachUsers')) || [];
+            
+            // Filter Muted/Hidden
+            const feedData = loadSocialFeed();
+            const muted = JSON.parse(localStorage.getItem(`smartCoachMuted_${me.email}`)) || { posts: [], accounts: [] };
+            const visibleFeed = feedData.filter(item => !muted.posts.includes(item.id) && !muted.accounts.includes(item.authorEmail));
+
+            if (visibleFeed.length === 0) {
+                container.innerHTML = '<div style="padding:40px; text-align:center; color:var(--m); background:white; border-radius:12px; border:1px solid #eee;">لا توجد منشورات.</div>';
+                return;
+            }
+
+            container.innerHTML = visibleFeed.map(item => {
+                const author = allUsers.find(u => u.email === item.authorEmail) || {};
+                const authorName = author.name || item.authorName || 'مستخدم';
+                const currentAvatar = author.avatar || item.authorAvatar;
+                const authorRole = author.role || item.authorRole;
+                const isMyPost = item.authorEmail === me.email;
+                const content = (item.content || '').replace(/\n/g, '<br>');
+                const timestamp = new Date(item.timestamp).toLocaleString('ar-EG');
+                const audIcon = { 'public': '🌍', 'friends': '👥', 'me': '🔒' }[item.audience || 'public'];
+
+                // --- Common Interaction State ---
+                const reacts = item.reactions || {};
+                const reactKeys = Object.values(reacts);
+                const uniqueReacts = [...new Set(reactKeys)];
+                const reactIcons = { like: '👍', love: '❤️', haha: '😂', sad: '😢', power: '💪🏻' };
+
+                let summaryHTML = '';
+                if (reactKeys.length > 0) {
+                    summaryHTML = `
+                        <div class="reaction-summary" unselectable="on">
+                            <span style="font-weight:800; color:var(--m); font-size:12px; margin-left:5px;">${reactKeys.length}</span>
+                            <div style="display:flex; flex-direction:row-reverse;">
+                                ${uniqueReacts.slice(0, 3).map(type => `<span class="reaction-tag">${reactIcons[type]}</span>`).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                const myReact = reacts[me.email];
+                const activeLabel = myReact ? 'أعجبني' : 'إعجاب';
+                const activeEmoji = myReact ? reactIcons[myReact] : '👍';
+                const activeClass = myReact ? 'active liked-active' : '';
+
+                const commentCount = (item.comments || []).length;
+                const shareCount = (item.shares || []).length;
+
+                // --- Shared Interaction Bar Snippet ---
+                const engagementBarHTML = `
+                    <div class="engagement-bar" style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid #f0f2f5; margin-top:10px; padding-top:10px;">
+                        <div style="display:flex; gap:20px; align-items:center;">
+                            <span class="engage-btn ${activeClass}" 
+                                  onmousedown="onLikeMouseDown('${item.id}', this)" 
+                                  onmouseup="onLikeMouseUp()" 
+                                  onclick="handleLike('${item.id}')"
+                                  style="display:flex; align-items:center; gap:6px;">
+                                <span class="btn-icon">${activeEmoji}</span>
+                                <span class="btn-text">${activeLabel}</span>
+                            </span>
+                            <span class="engage-btn" onclick="toggleComments('${item.id}')" style="display:flex; align-items:center; gap:6px;">
+                                <span class="btn-icon">💬</span>
+                                <span class="btn-text">${commentCount > 0 ? commentCount : ''} تعليق</span>
+                            </span>
+                            <span class="engage-btn" onclick="toggleShareMenu('${item.id}')" style="display:flex; align-items:center; gap:6px;">
+                                <span class="btn-icon">📤</span>
+                                <span class="btn-text">${shareCount > 0 ? shareCount : ''} مشاركة</span>
+                            </span>
+                        </div>
+                        <div class="summary-area" style="cursor:pointer;" onclick="showReactionsList('${item.id}')">${summaryHTML}</div>
+                    </div>
+                `;
+
+                const optionsMenuHTML = `
+                    <div class="post-menu-overlay" id="menu-${item.id}">
+                        ${isMyPost ? `
+                            <div class="post-menu-item danger" onclick="deletePostLocal('${item.id}')">
+                                <span style="font-size:16px;">🗑️</span> حذف المنشور نهائياً
+                            </div>
+                        ` : `
+                            <div class="post-menu-item" onclick="hidePost('${item.id}')">
+                                <span style="font-size:16px;">🙈</span> إخفاء هذا المنشور
+                            </div>
+                            <div class="post-menu-item" onclick="muteAccount('${item.authorEmail}')">
+                                <span style="font-size:16px;">🔇</span> عدم إظهار منشورات هذا الحساب لي
+                            </div>
+                            <div class="post-menu-item danger" onclick="openReportModal('${item.id}', '${item.authorEmail}')">
+                                <span style="font-size:16px;">🚩</span> إبلاغ عن محتوى مخالف
+                            </div>
+                        `}
+                    </div>
+                `;
+
+                // --- Plan Card (Inside Post Container) ---
+                if (item.type === 'plan') {
+                    const myRels = JSON.parse(localStorage.getItem(`smartCoachRelations_${me.email}`)) || {};
+                    const isJoined = myRels.activePlan == item.id;
+                    const isAuthor = item.authorEmail === me.email;
+                    const isExpanded = expandedPlans.has(String(item.id));
+
+                    return `
+                        <div class="feed-item fade-in plan-post" id="post-${item.id}">
+                            <div class="feed-header" style="display:flex; gap:12px; margin-bottom:12px; align-items:center; position:relative;">
+                                <div onclick="window.location.href='profile.html?email=${item.authorEmail}'" style="cursor:pointer;">${getAvatarHTML(authorName, currentAvatar)}</div>
+                                <div style="flex:1;">
+                                    <h4 style="font-weight: 700; font-size: 14px; margin:0; cursor:pointer;" onclick="window.location.href='profile.html?email=${item.authorEmail}'">
+                                        ${authorName} ${getCoachBadge(authorRole, author.verified)}
+                                        <span style="color:var(--m); font-weight:400; font-size:12px; margin-right:5px;">أطلق خطة جديدة 🏆</span>
+                                    </h4>
+                                    <small style="color: var(--m); font-size: 10px;">${timestamp} • خطة تدريبية</small>
+                                </div>
+                                <div style="cursor:pointer; padding:5px; color:var(--m);" onclick="togglePostActions('${item.id}')">
+                                    <i class="fas fa-ellipsis-v"></i>
+                                </div>
+                                ${optionsMenuHTML}
+                            </div>
+
+                            <div class="comp-card-top ${isExpanded ? 'expanded' : ''}" style="margin-bottom:15px;" onclick="toggleHomePlan(String('${item.id}'))">
+                                <div class="collapse-indicator">▼</div>
+                                <div style="display:flex; align-items:center; gap:15px; margin-bottom:${isExpanded ? '15px' : '0'};">
+                                    <div style="width:45px; height:45px; background:rgba(255,255,255,0.2); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:22px;">🏆</div>
+                                    <div style="flex:1;">
+                                        <div class="comp-badge" style="font-size:10px;" onclick="event.stopPropagation(); openPlanDetailsLocal('${item.id}')">تفاصيل البرنامج ℹ️</div>
+                                        <h3 class="plan-title-nav" style="color:white; display:block; font-size:16px;" onclick="event.stopPropagation(); openPlanDetailsLocal('${item.id}')">${item.title}</h3>
+                                    </div>
+                                </div>
+                                ${isExpanded ? `
+                                    <div class="fade-in" style="border-top:1px solid rgba(255,255,255,0.1); padding-top:15px; margin-top:15px;">
+                                        <p style="font-size:13px; color:white; opacity:0.9; line-height:1.6; margin-bottom:15px;">${item.desc || ''}</p>
+                                        ${!isAuthor && !isJoined ? `
+                                            <button class="btn-glass-white" onclick="event.stopPropagation(); handleJoinPlan('${item.authorEmail}', '${item.id}')">انضم الآن للمسابقة 🚀</button>
+                                        ` : ''}
+                                        ${isAuthor ? `<div style="text-align:center; color:white; font-weight:800; padding:10px; background:rgba(255,255,255,0.1); border-radius:10px;">هذه خطتك الخاصة 🏠</div>` : ''}
+                                        ${isJoined && !isAuthor ? `<div style="text-align:center; color:white; font-weight:800; padding:10px; background:rgba(0,0,0,0.1); border-radius:10px;">أنت مشترك بالفعل ✅</div>` : ''}
+                                    </div>
+                                ` : ''}
+                            </div>
+                            ${engagementBarHTML}
+                        </div>`;
+                }
+
+                // --- Regular Post ---
+                const profPath = `profile.html?email=${item.authorEmail}`;
+                let sharedContent = '';
+                if (item.isShared) {
+                    sharedContent = `<div class="shared-box">
+                        <div class="shared-header">${getAvatarHTML(item.originalAuthor, item.originalAvatar, 22)} <span>${item.originalAuthor}</span></div>
+                        <div style="font-size:13px; color:#444;">${content}</div>
+                    </div>`;
+                }
+
+                return `
+                    <div class="feed-item fade-in" id="post-${item.id}">
+                        <div class="feed-header" style="display:flex; gap:12px; margin-bottom:12px; align-items:center; position:relative;">
+                            <div onclick="window.location.href='${profPath}'" style="cursor:pointer;">${getAvatarHTML(authorName, currentAvatar)}</div>
+                            <div style="flex:1;">
+                                <h4 style="font-weight: 700; font-size: 14px; margin:0; cursor:pointer;" onclick="window.location.href='${profPath}'">${authorName} ${getCoachBadge(authorRole, author.verified)}</h4>
+                                <div style="display:flex; align-items:center; gap:5px; margin-top:2px;">
+                                    <small style="color: var(--m); font-size: 10px;">${timestamp}</small>
+                                    <small style="color: var(--m); font-size: 10px;">• ${audIcon}</small>
+                                </div>
+                            </div>
+                            <div style="cursor:pointer; padding:5px; color:var(--m);" onclick="togglePostActions('${item.id}')">
+                                <i class="fas fa-ellipsis-h"></i>
+                            </div>
+                            ${optionsMenuHTML}
+                        </div>
+                        <div class="feed-content" style="margin-bottom:12px; line-height:1.6; font-size:14px;">
+                            ${item.isShared ? sharedContent : content}
+                        </div>
+                        ${item.media && item.media.length > 0 ? `
+                            <div class="post-media-grid" style="margin: 10px 0; display:grid; grid-template-columns: repeat(${item.media.length > 1 ? 2 : 1}, 1fr); gap:2px;">
+                                ${item.media.map(m => m.type === 'image' ? `<img src="${m.url}" onclick="openLightbox('${m.url}', 'image')">` : `<video src="${m.url}" controls onclick="openLightbox('${m.url}', 'video')"></video>`).join('')}
+                            </div>
+                        ` : ''}
+                        ${engagementBarHTML}
+                    </div>`;
+            }).join('');
+        }
+
+        function toggleHomePlan(planId) {
+            planId = String(planId);
+            if (expandedPlans.has(planId)) expandedPlans.delete(planId);
+            else expandedPlans.add(planId);
+            renderHomeFeed();
+        }
+
+        function openPlanDetailsLocal(planId) {
+            const plans = JSON.parse(localStorage.getItem('smartCoachPlans')) || [];
+            const plan = plans.find(p => p.id == planId);
+            if (!plan) return;
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.style.display = 'flex';
+            modal.innerHTML = `<div class="modal-card details-modal">
+                <div class="details-header">
+                    <h3 style="margin:0; font-size:18px;">${plan.title}</h3>
+                    <button onclick="this.closest('.modal-overlay').remove()" style="background:none; border:none; color:white; font-size:24px; cursor:pointer;">&times;</button>
+                </div>
+                <div class="details-body">
+                    <div class="details-desc">${plan.desc || ''}</div>
+                    ${plan.media && plan.media.length > 0 ? `
+                        <div class="details-media-grid">
+                            ${plan.media.map(m => `<div class="details-media-item" onclick="openLightbox('${m.url}', '${m.type}')">${m.type === 'image' ? '<img src="' + m.url + '">' : '<video src="' + m.url + '"></video>'}</div>`).join('')}
+                        </div>
+                    `: ''}
+                </div>
+            </div>`;
+            document.body.appendChild(modal);
+        }
+    </script>
+</body>
+
+</html>

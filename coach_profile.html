@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ملف المدرب - Smart Coach</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <script src="assets/js/main.js" defer></script>
+</head>
+<body>
+    <div id="sidebar-placeholder"></div>
+    <div class="main-container">
+        <div id="header-placeholder"></div>
+        <main class="content-padding">
+            <div id="coachProfileContent" style="padding-top: 30px;"></div>
+        </main>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            loadComponents();
+            setTimeout(renderCoachProfile, 200);
+        });
+
+        function renderCoachProfile() {
+            const params = new URLSearchParams(window.location.search);
+            const coachId = params.get('id');
+            const coaches = [
+                { id: '1', name: 'كابتن فؤاد', email: 'fouad@coach.com', specialization: 'تضخيم وقوة بدنية', avatar: '', bio: 'خبير في كمال الأجسام والقوة البدنية منذ 10 سنوات.' },
+                { id: '2', name: 'كابتن أحمد', email: 'ahmed@coach.com', specialization: 'تنشيف ولياقة', avatar: '', bio: 'متخصص في إنقاص الوزن وتحسين اللياقة العامة.' },
+                { id: '3', name: 'كوتش سارة', email: 'sara@coach.com', specialization: 'يوجا وبيلاتس', avatar: '', bio: 'مدربة يوجا معتمدة تركز على المرونة والهدوء النفسي.' }
+            ];
+
+            const coach = coaches.find(c => c.id === coachId);
+            const container = document.getElementById('coachProfileContent');
+
+            if (!coach) {
+                container.innerHTML = '<div class="card" style="max-width: 600px; margin: 0 auto; text-align:center;"><p>عذراً، المدرب غير موجود.</p></div>';
+                return;
+            }
+
+            const avatarCode = coach.avatar && coach.avatar.length > 5 ? `<img src="${coach.avatar}">` : coach.name.charAt(0);
+
+            container.innerHTML = `
+                <div class="card fade-in" style="max-width: 800px; margin: 0 auto; text-align:center; padding: 40px;">
+                    <div class="user-avatar-global" style="width:140px; height:140px; margin:0 auto 20px; font-size:60px;">
+                        ${avatarCode}
+                    </div>
+                    <h2 style="font-weight:800; color:var(--text-dark);">${coach.name}</h2>
+                    <p style="color:var(--primary-blue); font-weight:700; font-size:16px; margin-top:5px;">${coach.specialization}</p>
+                    <p style="margin:25px 0; color:var(--m); line-height:1.7; font-size:15px; padding: 0 40px;">${coach.bio}</p>
+                    <button class="btn-glass" style="padding: 12px 30px;" onclick="history.back()">العودة للاستكشاف 🔙</button>
+                </div>`;
+        }
+    </script>
+</body>
+</html>

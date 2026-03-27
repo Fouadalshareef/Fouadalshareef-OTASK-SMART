@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الملف الشخصي - Smart Coach</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <script src="assets/js/main.js" defer></script>
+    <script src="assets/js/engine.js" defer></script>
+    <style>
+        .profile-layout {
+            display: grid;
+            gap: 25px;
+            max-width: 800px;
+            margin: 0 auto;
+            align-items: start;
+        }
+
+        @media (max-width: 992px) {
+            .profile-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Avatar Hover Effect */
+        .avatar-container {
+            position: relative;
+            width: 140px;
+            height: 140px;
+            margin: 0 auto 20px;
+            cursor: pointer;
+        }
+
+        .avatar-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(4px);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: 0.3s;
+            color: white;
+            font-size: 24px;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .avatar-container:hover .avatar-overlay {
+            opacity: 1;
+        }
+
+        /* Info Sections */
+        .profile-side-card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 5px;
+            border: 1px solid var(--border-soft);
+        }
+
+        .side-card-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .info-label {
+            color: var(--m);
+            font-size: 12px;
+            display: block;
+            margin-bottom: 2px;
+            font-weight: 600;
+        }
+
+        .info-value {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 15px;
+        }
+
+        /* Friends Grid */
+        .friends-preview-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .friend-mini-card {
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .friend-mini-av {
+            width: 50%;
+            aspect-ratio: 1/1;
+            border-radius: 100px;
+            object-fit: cover;
+            background: #eee;
+            margin-bottom: 5px;
+        }
+
+        .friend-mini-name {
+            font-size: 11px;
+            font-weight: 700;
+            display: block;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Action Buttons State */
+        .btn-action {
+            flex: 1;
+            padding: 12px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.3s;
+            border: 1.5px solid var(--primary-blue);
+            background: white;
+            color: var(--primary-blue);
+        }
+
+        .btn-action.active {
+            background: var(--primary-blue);
+            color: white;
+        }
+
+        .btn-action:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            border-color: #cbd5e0;
+            color: #718096;
+            background: #f7fafc;
+        }
+
+        /* Hover Effect for Friends */
+        .friend-mini-card {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .friend-mini-card:hover {
+            transform: translateY(-8px) scale(1.05);
+        }
+
+        .friend-mini-card:hover .friend-mini-av {
+            box-shadow: 0 10px 20px rgba(67, 97, 238, 0.2);
+            border: 2px solid var(--primary-blue);
+        }
+
+        /* Modal Styles */
+        .profile-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content-card {
+            background: white;
+            width: 90%;
+            max-width: 500px;
+            border-radius: 30px;
+            padding: 30px;
+            position: relative;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: #f4f7fe;
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Top Floating Pulse Widget */
+        .floating-pulse-widget {
+            position: fixed;
+            top: 100px;
+            right: 40px;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(15px);
+            border: 2px solid var(--primary-blue);
+            padding: 18px 25px;
+            border-radius: 25px;
+            box-shadow: 0 20px 60px rgba(67, 97, 238, 0.25);
+            z-index: 1500;
+            animation: pulse-entry 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            width: 320px;
+            text-align: right;
+            direction: rtl;
+        }
+
+        .pulse-dot {
+            width: 10px;
+            height: 10px;
+            background: #ef4444;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 10px #ef4444;
+            animation: pulse-dot-anim 1.5s infinite;
+        }
+
+        @keyframes pulse-dot-anim {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.5); opacity: 0.5; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .pulse-ring {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            border: 5px solid var(--primary-blue);
+            border-radius: 25px;
+            animation: pulse-ring-anim 2.5s infinite;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        @keyframes pulse-ring-anim {
+            0% { transform: scale(1); opacity: 0.6; }
+            100% { transform: scale(1.15); opacity: 0; }
+        }
+
+        @keyframes pulse-entry {
+            0% { transform: translateX(50px); opacity: 0; }
+            100% { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Draggable Widget Styles */
+        .floating-pulse-widget {
+            cursor: grab;
+            user-select: none;
+        }
+        .floating-pulse-widget:active {
+            cursor: grabbing;
+        }
+        .widget-close {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            width: 24px;
+            height: 24px;
+            background: #f1f5f9;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--text-dark);
+            cursor: pointer;
+            transition: 0.2s;
+            border: none;
+            z-index: 10;
+        }
+        .widget-close:hover {
+            background: #e2e8f0;
+            color: #ef4444;
+        }
+        .post-menu-overlay {
+            display: none;
+            position: absolute;
+            top: 30px;
+            left: 0;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            z-index: 100;
+            width: 200px;
+            border: 1px solid #f0f2f5;
+            padding: 8px;
+        }
+
+        .post-menu-item {
+            padding: 10px 15px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-dark);
+            cursor: pointer;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.2s;
+        }
+
+        .post-menu-item:hover {
+            background: #f8faff;
+            color: var(--primary-blue);
+        }
+
+        .post-menu-item.danger {
+            color: #ef4444;
+        }
+
+        .post-menu-item.danger:hover {
+            background: #fef2f2;
+        }
+
+        /* ===== MOBILE RESPONSIVE — profile.html scoped ===== */
+        @media (max-width: 768px) {
+
+            .profile-layout {
+                display: flex !important;
+                flex-direction: column !important;
+                max-width: 100% !important;
+                padding: 0 !important;
+                gap: 16px !important;
+                align-items: stretch !important;
+            }
+
+            /* Cover: full-width, shorter height */
+            .profile-cover-area {
+                height: 160px !important;
+                border-radius: 0 !important;
+                width: 100% !important;
+            }
+
+            /* Make the main card a column flex container to center all children */
+            .profile-side-area > .card {
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: center !important;
+                overflow: hidden !important;
+                width: 100% !important;
+                border-radius: 0 0 20px 20px !important;
+            }
+
+            /* Avatar: smaller + negative margin to overlap cover */
+            .avatar-container {
+                display: block !important;
+                position: relative !important;
+                width: 90px !important;
+                height: 90px !important;
+                margin-top: -45px !important;
+                margin-bottom: 12px !important;
+            }
+
+            .profile-identity-block {
+                width: 100% !important;
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: center !important;
+                justify-content: center !important;
+                gap: 6px !important;
+                padding: 0 20px !important;
+                box-sizing: border-box !important;
+            }
+
+            /* Avatar inner div: override inline 140px size */
+            #profilePageAv {
+                width: 90px !important;
+                height: 90px !important;
+                font-size: 36px !important;
+                margin-top: 0 !important;
+                border-width: 3px !important;
+            }
+
+            /* Name + Role: centered text */
+            #profilePageName {
+                font-size: 22px !important;
+                text-align: center !important;
+                padding: 0 16px !important;
+                width: 100% !important;
+                line-height: 1.35 !important;
+                overflow-wrap: anywhere !important;
+            }
+
+            #profilePageRole {
+                text-align: center !important;
+                font-size: 15px !important;
+                width: 100% !important;
+                padding: 0 16px !important;
+                line-height: 1.6 !important;
+                overflow-wrap: anywhere !important;
+            }
+
+            #expertDescArea {
+                width: 100% !important;
+                padding: 0 18px !important;
+                text-align: center !important;
+                box-sizing: border-box !important;
+            }
+
+            /* Button wrapper: full width */
+            .profile-actions-wrap {
+                width: 100% !important;
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: center !important;
+                align-items: center !important;
+                gap: 14px !important;
+                padding: 0 18px 24px !important;
+                box-sizing: border-box !important;
+            }
+
+            /* Edit button */
+            #editProfileBtn {
+                width: 100% !important;
+                max-width: 420px !important;
+                font-size: 17px !important;
+                min-height: 54px !important;
+            }
+
+            /* Follow/Join buttons row */
+            #visitActions {
+                display: flex;
+                flex-direction: column !important;
+                gap: 12px !important;
+                width: 100% !important;
+                max-width: 420px !important;
+            }
+
+            .btn-action {
+                width: 100% !important;
+                padding: 14px 16px !important;
+                font-size: 16px !important;
+                min-height: 52px !important;
+            }
+
+            /* Info cards below */
+            .profile-side-row {
+                flex-direction: column !important;
+                gap: 14px !important;
+            }
+
+            .profile-side-card {
+                width: 100% !important;
+                padding: 20px 18px !important;
+                margin-bottom: 0 !important;
+                box-sizing: border-box !important;
+                overflow: hidden !important;
+            }
+
+            .side-card-title {
+                font-size: 22px !important;
+                line-height: 1.4 !important;
+                gap: 10px !important;
+                flex-wrap: wrap !important;
+            }
+
+            .info-label {
+                font-size: 14px !important;
+                line-height: 1.6 !important;
+            }
+
+            .info-value {
+                font-size: 17px !important;
+                line-height: 1.8 !important;
+                overflow-wrap: anywhere !important;
+                word-break: break-word !important;
+            }
+
+            /* Improved Stats Row for Mobile */
+            #userPostsArea > div:first-child {
+                flex-direction: column !important;
+                gap: 15px !important;
+                padding: 20px 15px !important;
+                border-radius: 12px !important;
+                margin-top: 10px !important;
+            }
+
+            #userPostsArea > div:first-child > h3 {
+                width: 100% !important;
+                text-align: center !important;
+                margin-bottom: 5px !important;
+            }
+
+            #userPostsArea > div:first-child > div {
+                margin-right: 0 !important;
+                margin-left: 0 !important;
+                width: 100% !important;
+                justify-content: center !important;
+                flex-wrap: nowrap !important;
+                gap: 8px !important;
+            }
+
+            #userPostsArea > div:first-child > div > div {
+                flex: 1 !important;
+                justify-content: center !important;
+                padding: 10px 8px !important;
+                font-size: 12px !important;
+            }
+
+            /* Floating pulse widget: pin to bottom */
+            .floating-pulse-widget {
+                position: fixed !important;
+                top: auto !important;
+                bottom: 80px !important;
+                right: 10px !important;
+                left: 10px !important;
+                width: auto !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="sidebar-placeholder"></div>
+    <div class="main-container">
+        <div id="header-placeholder"></div>
+        <main class="content-padding">
+            <div class="profile-layout">
+                <div class="profile-side-area">
+                    <!-- Main Profile Card -->
+                    <div class="card" style="text-align: center; margin-bottom: 1px; padding:0; overflow:hidden;">
+                        <!-- Cover Area -->
+                        <div id="profileCover" class="profile-cover-area" onclick="handleCoverClick()">
+                            <button id="coverUploadBtn" class="cover-upload-btn" onclick="event.stopPropagation(); uploadCoverPhoto()"
+                                style="display:none;">
+                                تغيير الغلاف
+                            </button>
+                        </div>
+
+                        <!-- Avatar Centering Wrapper: text-align:center + inline-block -> 100% reliable in RTL -->
+                        <div class="profile-identity-block" style="text-align: center; width: 100%; margin-top: -45px; margin-bottom: 5px;">
+                            <div class="avatar-container" id="avatarWrapper" style="display: inline-block; vertical-align: top;" onclick="handleAvatarClick()">
+                                <div id="profilePageAv" class="user-avatar-global"
+                                    style="width: 140px; margin: 0 auto; height: 140px; font-size: 60px; border: 4px solid var(--primary-blue);">
+                                    ؟</div>
+
+                            <div class="avatar-overlay" id="avatarEditOverlay">
+                                <svg width="20px" height="20px" viewBox="0 0 24 24" id="edit_pen_icon"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <clipPath id="clip-path">
+                                            <rect width="24" height="24" fill="none" />
+                                        </clipPath>
+                                    </defs>
+                                    <g clip-path="url(#clip-path)">
+                                        <path d="M0,2A2,2,0,0,1,2,0H4A2,2,0,0,1,6,2V18L3,23,0,18Z"
+                                            transform="translate(18.01 2.247) rotate(45)" fill="none"
+                                            stroke="currentColor" stroke-miterlimit="10" stroke-width="2" />
+                                        <path d="M0,1H5" transform="translate(15.536 5.429) rotate(45)" fill="none"
+                                            stroke="currentColor" stroke-linecap="square" stroke-miterlimit="10"
+                                            stroke-width="2" />
+                                    </g>
+                                </svg>
+                            </div>
+                        </div>
+                        <h2 id="profilePageName" style="margin-bottom: 5px; color: var(--text-dark); font-weight: 800;">
+                            ...</h2>
+                        <p id="profilePageRole"
+                            style="color: var(--primary-blue); font-weight: 700; margin-bottom: 20px;"></p>
+                        <div id="expertDescArea"
+                            style="display: none; border-bottom: 1px solid var(--border-soft); margin-top: 5px;">
+                            <span class="info-label">وصف الخبرة والشهادات</span>
+                            <p class="info-value" id="infoExpertDesc" style="color: #1e40af; font-size: 13px;">...
+                            </p>
+                        </div>
+
+                        <div class="profile-actions-wrap"
+                            style="display: flex; gap: 8px; justify-content: center; margin-top: 25px; margin-bottom: 25px;">
+                            <button id="editProfileBtn" class="btn-glass" style="display: none; width: 90%;"
+                                onclick="window.location.href='settings.html'">التعديل و الإعدادات</button>
+
+                            <div id="visitActions" style="display: none; gap: 40px; width: 60%;">
+                                <button id="followBtn" class="btn-action"
+                                    onclick="handleProfileFollow()">متابعة</button>
+                                <button id="joinBtn" class="btn-action" onclick="handleProfileJoin()">اشتراك</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Top Challenge Pulse Widget -->
+                    <div id="activeChallengeWidget" class="floating-pulse-widget" style="display: none;" onmousedown="initDrag(event, this)">
+                        <button class="widget-close" onclick="event.stopPropagation(); this.parentElement.style.display='none'">&times;</button>
+                        <div class="pulse-ring"></div>
+                        <div class="widget-internal">
+                            <div style="font-weight: 800; font-size: 15px; color: var(--primary-blue); margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+                                <span class="pulse-dot"></span>
+                                المدرب لديه مسابقة جارية الآن!
+                            </div>
+                            <div id="widgetStats" style="font-size: 12px; color: var(--m); margin-bottom: 15px; line-height: 1.6;"></div>
+                            <div style="display: flex; gap: 10px; margin-top: 15px;">
+                                <button class="btn-primary" style="flex: 1; height: 48px; font-size: 13px; font-weight: 800; border-radius: 12px; display: flex; align-items: center; justify-content: center; border: none; padding: 0 10px;" id="widgetJoinBtn">انضمام للمسابقة</button>
+                                <button class="btn-glass" style="flex: 1; height: 48px; font-size: 13px; font-weight: 800; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: #f0f7ff; color: var(--primary-blue); border: 1.5px solid var(--primary-blue); padding: 0 10px;" onclick="event.stopPropagation(); handleWidgetView()">معاينة المسار</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row Wrapper -->
+                    <div class="profile-side-row">
+
+                        <!-- Personal Information -->
+                        <div class="profile-side-card" onclick="showFullInfoModal()" style="cursor: pointer;">
+                            <h3 class="side-card-title">
+                                <span>المعلومات الشخصية</span>
+                                <span style="font-size: 11px; color: var(--primary-blue);">عرض الكل</span>
+                            </h3>
+
+                            <span class="info-label">البلد</span>
+                            <p class="info-value" id="infoCountry">...</p>
+
+                            <span class="info-label">محل الإقامة</span>
+                            <p class="info-value" id="infoResidence">...</p>
+
+                            <span class="info-label">النبذة التعريفية</span>
+                            <p class="info-value" id="infoBio" style="line-height: 1.6;">...</p>
+                        </div>
+
+                        <!-- Friends Section -->
+                        <div class="profile-side-card" id="friendsSection">
+                            <div class="side-card-title" onclick="showAllFriendsModal()" style="cursor: pointer;">
+                                <span>الأصدقاء</span>
+                                <div style="display: flex; align-items: center; gap: 5px;">
+                                    <small id="friendsCount"
+                                        style="color: var(--m); font-size: 12px; font-weight: 600; margin-left: 0px;">0
+                                    </small>
+                                    <span style="font-size: 11px; color: var(--primary-blue);"> عرض الكل</span>
+                                </div>
+                            </div>
+
+                            <div class="friends-preview-grid" id="friendsGrid">
+                                <!-- Friends will be injected here -->
+                            </div>
+                        </div>
+
+                    </div>
+                    <div id="userPostsArea">
+                        <div
+                            style=" border: 1px solid var(--border-soft);margin-top: -4px; display: flex; align-items: center; gap: 15px; background: white; padding: 15px; border-radius: 0px; box-shadow: var(--card-shadow);">
+                            <h3 style="font-size: 18px; font-weight: 800; margin:0;">الإحصائيات</h3>
+
+                            <div style="display: flex; gap: 10px; flex: 1; justify-content: flex-end;">
+                                <div
+                                    style="background: #f8fafc; color: #475569; padding: 6px 14px; border-radius: 12px; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 8px; border: 1px solid #e2e8f0;">
+                                    <span> المنشورات</span>
+                                    <span id="postsCount" style="color: var(--primary-blue);">0</span>
+                                </div>
+                                <div
+                                    style="background: #f0fdf4; color: #16a34a; padding: 6px 14px; border-radius: 12px; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 8px; border: 1px solid #dcfce7;">
+                                    <span>عدد الزيارات </span>
+                                    <span id="visitorsCount">0</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="feed-stream" id="userFeedContainer"></div>
+                    </div>
+                </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="friendsModal" class="profile-modal" onclick="closeModal(this, event)">
+        <div class="modal-content-card">
+            <button class="modal-close"
+                onclick="document.getElementById('friendsModal').style.display='none'">&times;</button>
+            <h3 style="text-align: right; margin-bottom: 25px; font-weight: 800; font-size: 20px;">قائمة الأصدقاء</h3>
+            <div id="allFriendsList" style="display: grid; gap: 15px;"></div>
+        </div>
+    </div>
+
+    <div id="infoModal" class="profile-modal" onclick="closeModal(this, event)">
+        <div class="modal-content-card">
+            <button class="modal-close"
+                onclick="document.getElementById('infoModal').style.display='none'">&times;</button>
+            <h3 style="text-align: right; margin-bottom: 25px; font-weight: 800; font-size: 20px;">المعلومات الكاملة
+            </h3>
+            <div id="fullInfoContent" style="text-align: right; display: grid; gap: 20px;"></div>
+        </div>
+    </div>
+
+    <!-- Report Post Modal -->
+    <div id="reportModal" class="profile-modal" onclick="closeModal(this, event)">
+        <div class="modal-content-card" style="max-width:420px; border-radius:25px;">
+            <button class="modal-close" onclick="closeReportModal()">&times;</button>
+            <h3 style="text-align: right; margin-bottom: 15px; font-weight: 800; color: #1e293b;">الإبلاغ عن المحتوى 🚩</h3>
+            <p style="text-align: right; font-size: 13px; color: var(--m); margin-bottom: 20px;">ما هو سبب البلاغ عن هذا المنشور؟</p>
+            
+            <select id="reportReason" style="width:100%; padding:12px; border:1px solid #eee; border-radius:12px; margin-bottom:15px; font-family:inherit; outline:none; direction:rtl;">
+                <option value="spam">محتوى غير مرغوب فيه (Spam)</option>
+                <option value="harassment">تحرش أو إهانة</option>
+                <option value="fake">معلومات مضللة أو كاذبة</option>
+                <option value="hate">خطاب كراهية</option>
+                <option value="other">سبب آخر...</option>
+            </select>
+            
+            <textarea id="reportDetails" style="width: 100%; min-height: 100px; padding: 15px; border: 1px solid #eee; border-radius: 12px; margin-bottom: 20px; outline: none; font-family: inherit; resize:none; direction:rtl;" placeholder="اكتب تفاصيل إضافية..."></textarea>
+            
+            <div style="display: flex; gap: 10px;">
+                <button class="btn-primary" onclick="submitReportAction()" style="flex: 1; font-weight: 800; background:#ef4444; border:none; color:white; border-radius:12px;">تأكيد البلاغ</button>
+                <button class="btn-cancel" onclick="closeReportModal()" style="flex: 1; padding: 12px; border:none; border-radius:12px;">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            loadComponents('profile');
+            const urlParams = new URLSearchParams(window.location.search);
+            const targetEmail = urlParams.get('email');
+            setTimeout(() => {
+                initId();
+                renderProfileData(targetEmail);
+            }, 150);
+        });
+
+        function renderProfileData(targetEmail = null) {
+            let user = norm();
+            const me = norm();
+            if (targetEmail && targetEmail !== me.email) {
+                const allUsers = JSON.parse(localStorage.getItem('smartCoachUsers')) || [];
+                const target = allUsers.find(u => u.email === targetEmail);
+                if (target) user = target;
+            }
+
+            const isMe = (user.email === me.email);
+            window.targetUserId = user.id; // Global for buttons
+            window.targetUserEmail = user.email;
+            window.targetUserName = user.name;
+            window.currentTargetUser = user; // Store for modal
+
+            // Buttons Visibility
+            document.getElementById('editProfileBtn').style.display = isMe ? 'block' : 'none';
+            document.getElementById('avatarEditOverlay').style.display = isMe ? 'flex' : 'none';
+
+            const actions = document.getElementById('visitActions');
+            if (!isMe) {
+                actions.style.display = 'flex';
+                updateActionButtons();
+            } else {
+                actions.style.display = 'none';
+            }
+
+            const av = document.getElementById('profilePageAv');
+            const name = document.getElementById('profilePageName');
+            const roleEl = document.getElementById('profilePageRole');
+
+            setAvElement(av, user.name, user.avatar);
+            name.innerText = user.name || 'مستخدم';
+
+            // Badges update
+            if (user.role === 'coach') {
+                roleEl.innerHTML = getCoachBadge(user.role, user.verified);
+            }
+            else if (user.role === 'teacher') {
+                roleEl.innerHTML = `أستاذ مختص`;
+            }
+            else {
+                roleEl.innerHTML = '';
+            }
+
+            // Personal Info
+            document.getElementById('infoCountry').innerText = user.country || 'غير محدد';
+            document.getElementById('infoResidence').innerText = user.residence || 'غير محدد';
+            document.getElementById('infoBio').innerText = user.bio || 'لا توجد نبذة تعريفية بعد.';
+
+            const expArea = document.getElementById('expertDescArea');
+            if (user.role === 'coach' || user.role === 'teacher') {
+                expArea.style.display = 'block';
+                document.getElementById('infoExpertDesc').innerText = user.expertDescription || 'لم يتم إضافة وصف خبرة بعد.';
+            } else {
+                expArea.style.display = 'none';
+            }
+
+            // Visitor Tracking Logic
+            handleVisitorCount(user.email);
+
+            renderFriends(user.email);
+            renderUserPosts(user.email);
+            
+            // Check for Active Competition
+            renderChallengeWidget(user.email, isMe);
+
+            // Cover Photo Load
+            const cover = document.getElementById('profileCover');
+            const uploadBtn = document.getElementById('coverUploadBtn');
+            if (user.coverPhoto) {
+                cover.style.backgroundImage = `url(${user.coverPhoto})`;
+            } else {
+                cover.style.background = 'linear-gradient(135deg, #e2e8f0 0%, #cbd5e0 100%)';
+            }
+            if (isMe) uploadBtn.style.display = 'flex';
+        }
+
+        function handleAvatarClick() {
+            const me = norm();
+            const target = window.currentTargetUser;
+            if (target && target.email === me.email) {
+                openPhotoMenu();
+            } else {
+                // If not me, open full screen
+                const av = target.avatar;
+                if (av && av.length > 5) {
+                    openLightbox(av, 'image');
+                } else {
+                    // Default lightbox text/placeholder? usually we don't open if no image
+                }
+            }
+        }
+
+        function handleCoverClick() {
+            const me = norm();
+            const target = window.currentTargetUser;
+            if (target && target.email === me.email) {
+                // For owner, Clicking cover area itself doesn't do anything special yet
+                // other than established upload btn
+            } else {
+                if (target.coverPhoto) {
+                    openLightbox(target.coverPhoto, 'image');
+                }
+            }
+        }
+
+        function handleVisitorCount(profileEmail) {
+            const me = norm();
+            const counts = JSON.parse(localStorage.getItem('smartCoachProfileViews')) || {};
+
+            if (!counts[profileEmail]) counts[profileEmail] = { total: 0, visitors: [] };
+
+            // Only count if it's NOT me visiting my own profile
+            if (me.email !== profileEmail) {
+                // To make it "unique" visitors per session/localStorage, we could track emails
+                // But user just asked for "number of visitors", let's do total views for simplicity 
+                // but let's at least make it increment once per session if possible or just increment.
+                counts[profileEmail].total++;
+                localStorage.setItem('smartCoachProfileViews', JSON.stringify(counts));
+            }
+
+            document.getElementById('visitorsCount').innerText = counts[profileEmail].total || 0;
+        }
+
+        function openReportModal(targetId, targetEmail) {
+            window.reportingTarget = { id: targetId, email: targetEmail };
+            document.getElementById('reportModal').style.display = 'flex';
+        }
+
+        function closeReportModal() {
+            document.getElementById('reportModal').style.display = 'none';
+        }
+
+        function submitReportAction() {
+            const reason = document.getElementById('reportReason').value;
+            const details = document.getElementById('reportDetails').value.trim();
+            const me = norm();
+
+            if(!reason) { alert('يرجى اختيار سبب البلاغ'); return; }
+
+            const report = {
+                id: Date.now(),
+                timestamp: new Date().toISOString(),
+                reporter: me.name,
+                reporterEmail: me.email,
+                targetId: window.reportingTarget.id,
+                targetUserEmail: window.reportingTarget.email,
+                reason: reason + (details ? `: ${details}` : ''),
+                status: 'pending'
+            };
+
+            const reports = JSON.parse(localStorage.getItem('smartCoachReports')) || [];
+            reports.unshift(report);
+            localStorage.setItem('smartCoachReports', JSON.stringify(reports));
+
+            alert('تم إرسال البلاغ بنجاح وسيقوم المسؤول بمراجعته في أقرب وقت.');
+            closeReportModal();
+            hidePost(window.reportingTarget.id);
+        }
+
+        function togglePostActions(id) {
+            const menu = document.getElementById(`menu-${id}`);
+            const allMenus = document.querySelectorAll('.post-menu-overlay');
+            allMenus.forEach(m => { if(m.id !== `menu-${id}`) m.style.display='none'; });
+            menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+            
+            const closeMenu = (e) => {
+                if (!menu.contains(e.target) && !e.target.closest('.fas.fa-ellipsis-h') && !e.target.closest('.fas.fa-ellipsis-v')) {
+                    menu.style.display = 'none';
+                    document.removeEventListener('click', closeMenu);
+                }
+            };
+            setTimeout(() => document.addEventListener('click', closeMenu), 0);
+        }
+
+        function hidePost(id) {
+            const me = norm();
+            const muted = JSON.parse(localStorage.getItem(`smartCoachMuted_${me.email}`)) || { posts: [], accounts: [] };
+            muted.posts.push(id);
+            localStorage.setItem(`smartCoachMuted_${me.email}`, JSON.stringify(muted));
+            renderUserPosts(window.targetUserEmail); // Re-render the profile posts
+        }
+
+        function muteAccount(email) {
+            if(!confirm('هل تود حقاً عدم رؤية أي منشورات من هذا الحساب مستقبلاً؟')) return;
+            const me = norm();
+            const muted = JSON.parse(localStorage.getItem(`smartCoachMuted_${me.email}`)) || { posts: [], accounts: [] };
+            muted.accounts.push(email);
+            localStorage.setItem(`smartCoachMuted_${me.email}`, JSON.stringify(muted));
+            renderUserPosts(window.targetUserEmail); // Re-render the profile posts
+        }
+
+        function showFullInfoModal() {
+            const user = window.currentTargetUser; // We should set this in renderProfileData
+            if (!user) return;
+
+            const modal = document.getElementById('infoModal');
+            const content = document.getElementById('fullInfoContent');
+
+            content.innerHTML = `
+                <div><span class="info-label">الاسم بالكامل</span><p class="info-value">${user.name}</p></div>
+                <div><span class="info-label">البريد الإلكتروني</span><p class="info-value" style="font-family:monospace;">${user.email}</p></div>
+                <div><span class="info-label">البلد</span><p class="info-value">${user.country || 'غير محدد'}</p></div>
+                <div><span class="info-label">محل الإقامة</span><p class="info-value">${user.residence || 'غير محدد'}</p></div>
+                <div><span class="info-label">الدور الوظيفي</span><p class="info-value">${user.role === 'coach' ? 'مدرب معتمد' : (user.role === 'teacher' ? 'أستاذ مختص' : 'عضو')}</p></div>
+                <div><span class="info-label">النبذة التعريفية</span><p class="info-value">${user.bio || 'لا توجد نبذة.'}</p></div>
+                ${(user.role === 'coach' || user.role === 'teacher') ? `<div><span class="info-label">وصف الخبرة</span><p class="info-value">${user.expertDescription || 'لا يوجد وصف.'}</p></div>` : ''}
+            `;
+            modal.style.display = 'flex';
+        }
+
+        function showAllFriendsModal() {
+            const targetEmail = window.targetUserEmail;
+            const allUsers = JSON.parse(localStorage.getItem('smartCoachUsers')) || [];
+            const rels = JSON.parse(localStorage.getItem(`smartCoachRelations_${targetEmail}`)) || { following: [] };
+            const friendEmails = rels.following || [];
+            const friends = allUsers.filter(u => friendEmails.includes(u.email));
+
+            const modal = document.getElementById('friendsModal');
+            const list = document.getElementById('allFriendsList');
+
+            if (friends.length === 0) {
+                list.innerHTML = '<p style="text-align:center; color:var(--m); padding:20px;">لا يوجد أصدقاء حالياً.</p>';
+            } else {
+                list.innerHTML = friends.map(f => `
+                    <div class="user-card-mini" onclick="window.location.href='profile.html?email=${f.email}'" style="display:flex; align-items:center; gap:12px; padding:12px; border:1px solid #f0f2f5; border-radius:15px; cursor:pointer;">
+                        ${getAvatarHTML(f.name, f.avatar, '40px')}
+                        <div style="flex:1; text-align:right;">
+                            <div style="font-weight:700; font-size:14px;">${f.name}</div>
+                            <div style="font-size:11px; color:var(--m);">${f.email}</div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            modal.style.display = 'flex';
+        }
+
+        function closeModal(modal, e) {
+            if (e.target === modal) modal.style.display = 'none';
+        }
+
+        function renderChallengeWidget(coachEmail, isMe) {
+            const widget = document.getElementById('activeChallengeWidget');
+            const plans = JSON.parse(localStorage.getItem('smartCoachPlans')) || [];
+            
+            // Find the most recent active plan from this coach
+            const myPlan = plans.find(p => (p.authorEmail || '').toLowerCase() === coachEmail.toLowerCase() && p.type === 'plan');
+            
+            if (!myPlan) {
+                widget.style.display = 'none';
+                return;
+            }
+
+            const racers = JSON.parse(localStorage.getItem(`smartCoachActiveRacers_${coachEmail}`)) || [];
+            const me = norm();
+            const alreadyIn = racers.find(r => r.email === me.email);
+            const statsEl = document.getElementById('widgetStats');
+            const joinBtn = document.getElementById('widgetJoinBtn');
+
+            const durMap = { 'week': 'أسبوع', '2weeks': 'أسبوعين', '3weeks': '3 أسابيع', 'month': 'شهر' };
+            const daysMap = { 'week': 7, '2weeks': 14, '3weeks': 21, 'month': 30 };
+            
+            const dur = durMap[myPlan.duration] || 'أسبوع';
+            const daysCount = daysMap[myPlan.duration] || 7;
+            
+            const startDate = new Date(myPlan.timestamp);
+            const endDate = new Date(startDate.getTime() + (daysCount * 24 * 60 * 60 * 1000));
+            
+            statsEl.innerHTML = `
+                <div style="margin-bottom:5px;">المشاركون: <b style="color:var(--primary-blue); font-size:14px;">${racers.length}</b></div>
+                <div style="font-size:11px; color:#64748b;">📅 يبدأ في: ${startDate.toLocaleDateString('ar-EG')}</div>
+                <div style="font-size:11px; color:#64748b;">🏁 ينتهي في: ${endDate.toLocaleDateString('ar-EG')}</div>
+                <div style="font-size:11px; color:#64748b;">⏱️ المدة: <b>${dur}</b></div>
+            `;
+
+            if (isMe) {
+                joinBtn.style.display = 'none';
+            } else if (alreadyIn) {
+                joinBtn.style.display = 'flex';
+                joinBtn.innerText = 'أنت مشارك ✅';
+                joinBtn.disabled = true;
+                joinBtn.style.background = '#f0fdf4';
+                joinBtn.style.color = '#16a34a';
+                joinBtn.style.border = '1.5px solid #bbf7d0';
+            } else {
+                joinBtn.style.display = 'flex';
+                joinBtn.innerText = 'انضمام للمسابقة';
+                joinBtn.disabled = false;
+                joinBtn.style.background = '';
+                joinBtn.style.color = '';
+                joinBtn.style.border = 'none';
+                joinBtn.onclick = () => handleWidgetJoin(coachEmail);
+            }
+
+            widget.style.display = 'block';
+            window.activeWidgetPlanId = myPlan.id;
+        }
+
+        function handleWidgetJoin(coachEmail) {
+            const me = norm();
+            const rels = JSON.parse(localStorage.getItem(`smartCoachRelations_${me.email}`)) || { following: [], joined: null };
+            
+            // 1. Check if Joined Team First
+            if (rels.joined !== coachEmail) {
+                if(confirm('للانضمام للمسابقة، يجب أن تكون عضواً في فريق المدرب أولاً. هل تود طلب الانضمام الآن؟')) {
+                    handleProfileJoin();
+                    alert('تم طلب العضوية! يمكنك الانضمام للمسابقة فور الموافقة أو إذا كان الانضمام تلقائياً.');
+                }
+                return;
+            }
+
+            // 2. Already joined team, so join competition
+            if (joinCompetition(coachEmail)) {
+                alert('تم انضمامك للمسابقة بنجاح! انتقل لساحة المنافسة للبدء.');
+                renderChallengeWidget(coachEmail, false);
+            }
+        }
+
+        function handleWidgetView() {
+            const plans = JSON.parse(localStorage.getItem('smartCoachPlans')) || [];
+            const coachEmail = window.targetUserEmail;
+            const myPlan = plans.find(p => (p.authorEmail || '').toLowerCase() === coachEmail.toLowerCase() && p.type === 'plan');
+            
+            if (!myPlan) return;
+
+            document.getElementById('planViewTitle').innerText = myPlan.title;
+            document.getElementById('planViewDesc').innerText = myPlan.desc;
+            
+            const durMap = { 'week': 'أسبوع', '2weeks': 'أسبوعين', '3weeks': '3 أسابيع', 'month': 'شهر' };
+            document.getElementById('planViewMeta').innerHTML = `
+                📌 <b>الخطة التدريبية للمسابقة</b><br>
+                ⏱️ المدة: ${durMap[myPlan.duration] || 'أسبوع'}<br>
+                👤 المدرب: ${myPlan.authorName}
+            `;
+            
+            document.getElementById('planViewModal').style.display = 'flex';
+        }
+
+        // --- Dragging Logic ---
+        let isDragging = false;
+        let dragOffX, dragOffY;
+
+        function initDrag(e, el) {
+            // Only drag if clicking on the widget itself, not buttons/stats
+            if (e.target !== el && !e.target.classList.contains('widget-internal')) {
+                // If they clicked text directly but it's part of the widget-internal, let's allow it
+                // but usually we check if it's a button.
+                if (e.target.tagName === 'BUTTON' || e.target.tagName === 'A') return;
+            }
+            
+            isDragging = true;
+            dragOffX = e.clientX - el.getBoundingClientRect().left;
+            dragOffY = e.clientY - el.getBoundingClientRect().top;
+            
+            window.activeDragEl = el;
+            document.addEventListener('mousemove', onDragMove);
+            document.addEventListener('mouseup', onDragEnd);
+        }
+
+        function onDragMove(e) {
+            if (!isDragging) return;
+            const el = window.activeDragEl;
+            el.style.left = (e.clientX - dragOffX) + 'px';
+            el.style.top = (e.clientY - dragOffY) + 'px';
+            el.style.right = 'auto'; // Disable original pinning
+            el.style.bottom = 'auto';
+        }
+
+        function onDragEnd() {
+            isDragging = false;
+            document.removeEventListener('mousemove', onDragMove);
+            document.removeEventListener('mouseup', onDragEnd);
+        }
+
+        function updateActionButtons() {
+            const me = norm();
+            const rels = JSON.parse(localStorage.getItem(`smartCoachRelations_${me.email}`)) || { following: [], joined: null };
+
+            const followBtn = document.getElementById('followBtn');
+            const joinBtn = document.getElementById('joinBtn');
+
+            const isFollowing = (rels.following || []).includes(window.targetUserEmail);
+            const isJoined = (rels.joined === window.targetUserEmail);
+
+            // Follow Button
+            if (isFollowing) {
+                followBtn.innerText = 'متابع ✅';
+                followBtn.classList.add('active');
+            } else {
+                followBtn.innerText = 'متابعة';
+                followBtn.classList.remove('active');
+            }
+
+            // Disable follow if joined
+            followBtn.disabled = isJoined;
+            if (isJoined) followBtn.innerText = 'متابع'; // Membership implies following
+
+            // Join Button
+            if (isJoined) {
+                joinBtn.innerText = 'عضو الفريق ✅';
+                joinBtn.classList.add('active');
+            } else {
+                joinBtn.innerText = 'عضوية';
+                joinBtn.classList.remove('active');
+            }
+        }
+
+        function handleProfileFollow() {
+            if (typeof toggleFollow === 'function') {
+                toggleFollow(window.targetUserEmail);
+                updateActionButtons();
+            }
+        }
+
+        function handleProfileJoin() {
+            if (typeof toggleJoin === 'function') {
+                toggleJoin({ id: window.targetUserId, email: window.targetUserEmail, name: window.targetUserName });
+                updateActionButtons();
+            }
+        }
+
+        function renderFriends(targetEmail) {
+            const grid = document.getElementById('friendsGrid');
+            const countEl = document.getElementById('friendsCount');
+            const allUsers = JSON.parse(localStorage.getItem('smartCoachUsers')) || [];
+
+            // Get actual followers/following for this specific user
+            const rels = JSON.parse(localStorage.getItem(`smartCoachRelations_${targetEmail}`)) || { following: [] };
+            const friendEmails = rels.following || [];
+
+            const friends = allUsers.filter(u => friendEmails.includes(u.email));
+
+            countEl.innerText = `${friends.length} صديق`;
+            if (friends.length === 0) {
+                grid.innerHTML = '<p style="grid-column: 1/-1; font-size: 11px; color: var(--m); text-align: center; padding: 10px;">لا يوجد أصدقاء تمت إضافتهم بعد.</p>';
+                return;
+            }
+            grid.innerHTML = friends.slice(0, 6).map(f => {
+                const avatarCode = f.avatar && f.avatar.length > 5 ? `<img class="friend-mini-av" src="${f.avatar}">` : `<div class="friend-mini-av" style="display:flex; align-items:center; justify-content:center; background:var(--l); color:var(--primary-blue); font-weight:800; font-size:14px;">${f.name.charAt(0)}</div>`;
+                return `
+                    <div class="friend-mini-card" onclick="window.location.href='profile.html?email=${f.email}'">
+                        ${avatarCode}
+                        <span class="friend-mini-name">${f.name}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderUserPosts(targetEmail) {
+            const container = document.getElementById('userFeedContainer');
+            const allPosts = getPosts();
+            const me = norm();
+            const allUsers = JSON.parse(localStorage.getItem('smartCoachUsers')) || [];
+            
+            const muted = JSON.parse(localStorage.getItem(`smartCoachMuted_${me.email}`)) || { posts: [], accounts: [] };
+
+            const myPosts = allPosts.filter(p => p.authorEmail === targetEmail)
+                                    .filter(p => !muted.posts.includes(p.id))
+                                    .filter(p => !muted.accounts.includes(p.authorEmail));
+
+            document.getElementById('postsCount').innerText = myPosts.length;
+
+            if (myPosts.length === 0) {
+                container.innerHTML = '<div style="padding:40px; text-align:center; color:var(--m); background:white; border-radius:12px; border:1px solid #eee;">لا توجد منشورات لهذا المستخدم بعد.</div>';
+                return;
+            }
+
+            container.innerHTML = myPosts.map(item => {
+                const author = allUsers.find(u => u.email === item.authorEmail) || {};
+                const authorName = author.name || item.authorName || 'مستخدم';
+                const currentAvatar = author.avatar || item.authorAvatar;
+                const authorRole = author.role || item.authorRole;
+                const content = (item.content || '').replace(/\n/g, '<br>');
+                const timestamp = new Date(item.timestamp).toLocaleString('ar-EG');
+                const audIcon = { 'public': '🌍', 'friends': '👥', 'me': '🔒' }[item.audience || 'public'];
+                const isMyPost = (item.authorEmail === me.email);
+
+                // Re-calculating interactions logic from home.html
+                const reactionCounts = item.reactions || {};
+                const myReaction = reactionCounts[me.email];
+                const activeLabel = myReaction ? (myReaction === 'like' ? 'أعجبني' : 'أعجبني') : 'إعجاب';
+                const activeEmoji = myReaction ? (myReaction === 'like' ? '👍' : (myReaction === 'love' ? '❤️' : (myReaction === 'haha' ? '😂' : (myReaction === 'sad' ? '😢' : '💪🏻')))) : '👍';
+                const activeClass = myReaction ? 'active' : '';
+                const totalReactions = Object.keys(reactionCounts).length;
+                const commentCount = item.comments ? item.comments.length : 0;
+                const shareCount = item.shares ? item.shares.length : 0;
+
+                let summaryHTML = totalReactions > 0 ? `<div class="reaction-summary"><span>${totalReactions} إعجاب</span></div>` : '';
+
+                const engagementBarHTML = `
+                    <div class="engagement-bar">
+                        <div class="engage-main">
+                            <button class="engage-btn ${activeClass}" 
+                                onmousedown="onLikeMouseDown('${item.id}', this)" 
+                                onmouseup="onLikeMouseUp()" 
+                                onclick="handleLike('${item.id}')">
+                                <span class="btn-icon">${activeEmoji}</span>
+                                <span class="btn-text" style="color:${myReaction ? 'var(--primary-blue)' : 'inherit'}">${activeLabel}</span>
+                            </button>
+                            <button class="engage-btn" onclick="toggleComments('${item.id}')">
+                                <span class="btn-icon">💬</span>
+                                <span class="btn-text">تعليق</span>
+                                <span class="count-tag">${item.comments ? item.comments.length : 0}</span>
+                            </button>
+                        </div>
+                        <div class="summary-area" onclick="showReactionsList('${item.id}')">
+                            ${summaryHTML}
+                        </div>
+                    </div>
+                `;
+
+                const optionsMenuHTML = `
+                    <div class="post-menu-overlay" id="menu-${item.id}">
+                        <div class="post-menu-item" onclick="hidePost('${item.id}')">
+                            <span style="font-size:16px;">🙈</span> إخفاء هذا المنشور
+                        </div>
+                        <div class="post-menu-item" onclick="muteAccount('${item.authorEmail}')">
+                            <span style="font-size:16px;">🔇</span> عدم إظهار منشورات هذا الحساب
+                        </div>
+                        <div class="post-menu-item danger" onclick="openReportModal('${item.id}', '${item.authorEmail}')">
+                            <span style="font-size:16px;">🚩</span> إبلاغ عن محتوى
+                        </div>
+                    </div>
+                `;
+
+                return `
+                    <div class="feed-item fade-in" id="post-${item.id}">
+                        <div class="feed-header" style="position:relative;">
+                            <div style="display:flex; gap:12px; align-items:center;">
+                                ${getAvatarHTML(authorName, currentAvatar)}
+                                <div style="flex:1;">
+                                    <h4 style="font-weight: 700; font-size: 14px; margin:0;">${authorName} ${getCoachBadge(authorRole, author.verified)}</h4>
+                                    <small style="color: var(--m); font-size: 10px;">${timestamp} • ${audIcon}</small>
+                                </div>
+                                <div style="cursor:pointer; padding:5px; color:var(--m);" onclick="togglePostActions('${item.id}')">
+                                    <i class="fas fa-ellipsis-h"></i>
+                                </div>
+                                ${optionsMenuHTML}
+                            </div>
+                        </div>
+                        <div class="feed-content" style="margin-bottom:15px; line-height:1.6; font-size:14px; color:var(--text-dark);">
+                            ${content}
+                        </div>
+                        ${item.media && item.media.length > 0 ? `
+                             <div class="post-media-grid" style="margin: 10px 0; display:grid; grid-template-columns: repeat(${item.media.length > 1 ? 2 : 1}, 1fr); gap:2px;">
+                                ${item.media.map(m => m.type === 'image' ? `<img src="${m.url}" onclick="openLightbox('${m.url}', 'image')">` : `<video src="${m.url}" onclick="openLightbox('${m.url}', 'video')" style="cursor:pointer;"></video>`).join('')}
+                             </div>` : ''}
+                        
+                                    <span class="btn-text">${commentCount > 0 ? commentCount : ''} تعليق</span>
+                                </span>
+                            </div>
+                            <div class="summary-area" style="cursor:pointer;" onclick="showReactionsList('${item.id}')">${summaryHTML}</div>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+    </script>
+    <div id="planViewModal" class="profile-modal" onclick="closeModal(this, event)">
+        <div class="modal-content-card" style="max-width:600px;">
+            <button class="modal-close" onclick="document.getElementById('planViewModal').style.display='none'">&times;</button>
+            <div id="planViewContent" style="text-align: right;">
+                <h3 id="planViewTitle" style="font-weight: 800; font-size: 20px; color: var(--primary-blue); margin-bottom: 15px;">...</h3>
+                <div id="planViewDesc" style="line-height: 1.8; color: var(--text-dark); font-size: 14px; white-space: pre-wrap;">...</div>
+                <hr style="margin: 20px 0; border: none; border-top: 1px solid #eee;">
+                <div id="planViewMeta" style="font-size: 12px; color: var(--m);"></div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

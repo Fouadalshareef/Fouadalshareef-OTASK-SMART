@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دخول الإدارة - OTASK SMART</title>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --text: #24315f;
+            --muted: #7f8bb3;
+            --border: #dbe5ff;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #eef3ff 0%, #f8fbff 100%);
+        }
+
+        .card {
+            width: 100%;
+            max-width: 420px;
+            background: rgba(255,255,255,0.96);
+            border: 1px solid #fff;
+            border-radius: 28px;
+            padding: 28px;
+            box-shadow: 0 30px 80px rgba(112, 144, 176, 0.18);
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            color: var(--text);
+            font-size: 28px;
+            text-align: center;
+        }
+
+        p {
+            margin: 0 0 22px;
+            color: var(--muted);
+            line-height: 1.8;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        label {
+            display: block;
+            color: var(--text);
+            font-size: 13px;
+            font-weight: 700;
+            margin: 0 0 6px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px 14px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            margin-bottom: 14px;
+            outline: none;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        button {
+            width: 100%;
+            border: none;
+            border-radius: 18px;
+            background: var(--primary);
+            color: #fff;
+            font-weight: 800;
+            font-size: 15px;
+            padding: 14px;
+            cursor: pointer;
+            box-shadow: 0 14px 28px rgba(67, 97, 238, 0.24);
+        }
+
+        #errorMsg {
+            display: none;
+            margin-top: 14px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: #fff1f2;
+            color: #be123c;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+    </style>
+    <script src="/assets/js/firebase-config.js"></script>
+    <script src="/assets/js/firebase-sync.js"></script>
+    <script src="/assets/js/admin-auth-firebase.js"></script>
+</head>
+
+<body>
+    <div class="card">
+        <h1>لوحة المسؤول</h1>
+        <p>يتم التحويل إلى لوحة التحكم فقط بعد نجاح تسجيل الدخول والتحقق من رتبة <span dir="ltr">super_admin</span>.</p>
+        <label for="username">البريد الإلكتروني</label>
+        <input id="username" type="email" placeholder="admin@example.com" autocomplete="username">
+        <label for="password">كلمة المرور</label>
+        <input id="password" type="password" placeholder="********" autocomplete="current-password">
+        <button type="button" onclick="login()">دخول الإدارة</button>
+        <div id="errorMsg"></div>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم - OTASK SMART</title>
+    <style>
+        :root {
+            --bg: #f4f7fe;
+            --bg-card: #ffffff;
+            --text-main: #24315f;
+            --text-muted: #7f8bb3;
+            --border: #dbe5ff;
+            --accent-blue: #4361ee;
+            --success: #16a34a;
+            --danger: #dc2626;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            display: none;
+            margin: 0;
+            background: var(--bg);
+            color: var(--text-main);
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            background: #101a3f;
+            color: #fff;
+            padding: 24px 18px;
+        }
+
+        .brand {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 24px;
+        }
+
+        .nav-link {
+            width: 100%;
+            text-align: right;
+            border: none;
+            background: transparent;
+            color: #d7e0ff;
+            padding: 12px 14px;
+            border-radius: 14px;
+            cursor: pointer;
+            font: inherit;
+            margin-bottom: 8px;
+        }
+
+        .nav-link.active,
+        .nav-link:hover {
+            background: rgba(255,255,255,0.12);
+            color: #fff;
+        }
+
+        .logout-btn {
+            margin-top: 12px;
+            background: #fff;
+            color: #101a3f;
+            font-weight: 800;
+        }
+
+        .main { padding: 24px; }
+        .pane { display: none; }
+        .pane.active { display: block; }
+
+        .pane-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .pane-header h2 {
+            margin: 0;
+            font-size: 26px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .glass-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 18px;
+            box-shadow: 0 16px 40px rgba(148,163,184,0.12);
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--accent-blue);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-card);
+            border-radius: 18px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 14px;
+            border-bottom: 1px solid var(--border);
+            text-align: right;
+            vertical-align: top;
+        }
+
+        th {
+            background: #f8fbff;
+            font-size: 13px;
+        }
+
+        .btn-action, .btn-save, .logout-btn {
+            border: none;
+            border-radius: 12px;
+            padding: 10px 14px;
+            cursor: pointer;
+            font: inherit;
+        }
+
+        .btn-save {
+            background: var(--accent-blue);
+            color: #fff;
+            font-weight: 800;
+        }
+
+        .btn-delete { color: var(--danger); }
+
+        .report-item {
+            display: flex;
+            gap: 12px;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .report-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #f59e0b;
+            margin-top: 8px;
+            flex-shrink: 0;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .badge-admin { background: #ede9fe; color: #6d28d9; }
+        .badge-expert { background: #dcfce7; color: #166534; }
+        .badge-user { background: #e0f2fe; color: #0369a1; }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15,23,42,0.55);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 620px;
+            background: #fff;
+            border-radius: 20px;
+            padding: 22px;
+        }
+
+        @media (max-width: 980px) {
+            .layout { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+    <script src="/assets/js/firebase-config.js"></script>
+    <script src="/assets/js/firebase-sync.js"></script>
+    <script src="/assets/js/admin-core-firebase.js"></script>
+</head>
+
+<body>
+    <div id="adminLoadingFallback" style="display:flex; position:fixed; inset:0; align-items:center; justify-content:center; background:#f4f7fe; z-index:9999; padding:24px;">
+        <div style="width:100%; max-width:460px; background:#fff; border:1px solid #dbe5ff; border-radius:22px; padding:24px; text-align:center; box-shadow:0 20px 40px rgba(148,163,184,0.16);">
+            <h2 style="margin:0 0 10px; color:#24315f;">جارٍ التحقق من صلاحية الدخول</h2>
+            <p id="adminLoadingMessage" style="margin:0; color:#7f8bb3; line-height:1.8;">يتم الآن التأكد من حساب المسؤول عبر Firebase.</p>
+        </div>
+    </div>
+
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="brand">OTASK SMART</div>
+            <button class="nav-link active" onclick="switchPane('overview', this)">نظرة عامة</button>
+            <button class="nav-link" onclick="switchPane('users', this)">المستخدمون</button>
+            <button class="nav-link" onclick="switchPane('posts', this)">المنشورات</button>
+            <button class="nav-link" onclick="switchPane('reports', this)">البلاغات</button>
+            <button class="nav-link" onclick="switchPane('inquiries', this)">الرسائل</button>
+            <button class="nav-link" onclick="switchPane('settings', this)">الإعدادات العامة</button>
+            <button class="logout-btn" onclick="adminLogout()">تسجيل الخروج</button>
+        </aside>
+
+        <main class="main">
+            <section id="overviewPane" class="pane active">
+                <div class="pane-header"><h2>نظرة عامة</h2></div>
+                <div class="stats-grid">
+                    <div class="glass-card"><div>إجمالي المستخدمين</div><div id="statUsers" class="stat-number">0</div></div>
+                    <div class="glass-card"><div>إجمالي المنشورات</div><div id="statPosts" class="stat-number">0</div></div>
+                    <div class="glass-card"><div>البلاغات المعلقة</div><div id="statReports" class="stat-number">0</div></div>
+                </div>
+                <div class="glass-card"><div id="recentActivity"></div></div>
+            </section>
+
+            <section id="usersPane" class="pane">
+                <div class="pane-header"><h2>إدارة المستخدمين</h2></div>
+                <table>
+                    <thead><tr><th>المستخدم</th><th>الرتبة</th><th>الدولة</th><th>تاريخ الانضمام</th><th>إجراءات</th></tr></thead>
+                    <tbody id="usersList"></tbody>
+                </table>
+            </section>
+
+            <section id="postsPane" class="pane">
+                <div class="pane-header"><h2>المنشورات</h2></div>
+                <table>
+                    <thead><tr><th>الكاتب</th><th>المحتوى</th><th>التاريخ</th><th>إجراء</th></tr></thead>
+                    <tbody id="postsList"></tbody>
+                </table>
+            </section>
+
+            <section id="reportsPane" class="pane">
+                <div class="pane-header"><h2>البلاغات</h2></div>
+                <div id="reportsList" class="glass-card"></div>
+            </section>
+
+            <section id="inquiriesPane" class="pane">
+                <div class="pane-header"><h2>رسائل الدعم</h2></div>
+                <div id="adminInquiriesList" class="glass-card"></div>
+            </section>
+
+            <section id="settingsPane" class="pane"></section>
+        </main>
+    </div>
+
+    <div id="previewModal" class="modal-overlay" onclick="if(event.target===this) closePreview()">
+        <div class="modal-card">
+            <div class="pane-header">
+                <h2 id="previewTitle">معاينة</h2>
+                <button class="btn-action" onclick="closePreview()">إغلاق</button>
+            </div>
+            <div id="previewContent" style="line-height:1.9; white-space:pre-wrap;"></div>
+        </div>
+    </div>
+
+    <script>
+        window.__adminGuardResolved = false;
+        window.setTimeout(() => {
+            if (window.__adminGuardResolved) return;
+            const message = document.getElementById('adminLoadingMessage');
+            if (message) {
+                message.innerText = 'تعذر التحقق من المستخدم خلال 5 ثوانٍ. تحقق من firebase-config.js أو الاتصال أو صلاحيات super_admin.';
+                message.style.color = '#be123c';
+            }
+        }, 5000);
+    </script>
+</body>
+
+</html>

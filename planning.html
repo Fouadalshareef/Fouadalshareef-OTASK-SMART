@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تخطيط البرنامج التدريبي - Smart Coach</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <script src="assets/js/main.js" defer></script>
+    <style>
+        .planning-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            max-width: 1200px;
+            margin: 0 auto;
+            align-items: start;
+        }
+
+        @media (max-width: 992px) {
+            .planning-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .plan-column {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border-soft);
+        }
+
+        .column-header {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--bg-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--m);
+            margin-bottom: 10px;
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 12px;
+            border: 1.5px solid #eef2ff;
+            background: #fcfdfe;
+            font-family: inherit;
+            font-size: 14px;
+            transition: 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .form-input:focus,
+        .form-textarea:focus {
+            border-color: var(--primary-blue);
+            outline: none;
+            background: white;
+        }
+
+        .media-preview-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .media-preview-item {
+            position: relative;
+            aspect-ratio: 16/9;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #eee;
+            background: #f8f9fa;
+        }
+
+        .media-preview-item img,
+        .media-preview-item video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .media-delete-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(255, 0, 0, 0.7);
+            color: white;
+            border: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 5;
+        }
+
+        .question-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f8f9fa;
+        }
+
+        .btn-mini {
+            padding: 8px 15px;
+            border-radius: 10px;
+            border: 1px solid #eee;
+            background: #f0f7ff;
+            color: var(--primary-blue);
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .publish-footer {
+            margin-top: 40px;
+            text-align: center;
+            padding: 30px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: var(--card-shadow);
+            max-width: 1200px;
+            margin: 30px auto;
+        }
+
+        .btn-publish {
+            background: var(--primary-blue);
+            color: white;
+            padding: 15px 60px;
+            border-radius: 12px;
+            font-weight: 800;
+            border: none;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .column-header .btn-mini[onclick*="resetForm"] {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="sidebar-placeholder"></div>
+    <div class="main-container">
+        <div id="header-placeholder"></div>
+        <main class="content-padding">
+            <h2 style="font-weight: 800; color: #2b3674; margin-bottom: 30px; text-align: center;">تخطيط البرنامج
+                التدريبي</h2>
+
+            <div class="planning-grid">
+
+                <!-- Right Side: Plan Building -->
+                <div class="plan-column">
+                    <div class="column-header">
+                        <span>بناء محتوى الخطة</span>
+                        <button class="btn-mini" style="background:#4361ee; color:white;" onclick="resetForm()">+ إنشاء
+                            خطة جديدة</button>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">عنوان البرنامج</label>
+                        <input list="prevPlans" id="pTitle" class="form-input"
+                            placeholder="اكتب عنواناً أو اختر من خططك السابقة..."
+                            onchange="handlePlanSelection(this.value)">
+                        <datalist id="prevPlans"></datalist>
+                    </div>
+
+                    <div class="form-group">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <label class="form-label" style="margin-bottom: 0;">وصف البرنامج</label>
+                            <button class="btn-mini" onclick="document.getElementById('planFileInput').click()">إضافة
+                                صور أو فيديو</button>
+                            <input type="file" id="planFileInput" multiple accept="image/*,video/*"
+                                style="display: none;" onchange="handleMediaUpload(this)">
+                        </div>
+                        <textarea id="pDesc" class="form-textarea" placeholder="اشرح هدف البرنامج والمستهدفين..."
+                            style="min-height: 150px; resize: none;"></textarea>
+
+                        <div id="mediaPreview" class="media-preview-container"></div>
+                    </div>
+                </div>
+
+                <!-- Left Side: Progress Questions -->
+                <div class="plan-column">
+                    <div class="column-header">
+                        <span>أسئلة تتبع تقدم المتسابق</span>
+                    </div>
+
+                    <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+                        <div style="flex: 1; min-width: 150px;">
+                            <label class="form-label">ادخل عدد حقول الأسئلة لليوم</label>
+                            <input type="number" id="qCount" class="form-input" value="4" min="0" max="15"
+                                oninput="generateQuestions(this.value)">
+                        </div>
+                        <div style="flex: 1; min-width: 150px;">
+                            <label class="form-label">حدد مدة الجدول</label>
+                            <select id="pDuration" class="form-select">
+                                <option value="day">يوم</option>
+                                <option value="week" selected>أسبوع</option>
+                                <option value="2weeks">أسبوعان</option>
+                                <option value="3weeks">3 أسابيع</option>
+                                <option value="month">شهر</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="questionsContainer" style="margin-top: 10px;"></div>
+                </div>
+
+            </div>
+
+            <div class="publish-footer">
+                <button class="btn-publish" onclick="saveFullPlan()">حفظ ونشر الخطة التعاقدية</button>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        window.planMediaData = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadComponents('plans');
+            setTimeout(() => {
+                initFields();
+                loadPreviousPlanTitles();
+            }, 100);
+        });
+
+        function initFields() {
+            generateQuestions(4);
+        }
+
+        function loadPreviousPlanTitles() {
+            const plans = JSON.parse(localStorage.getItem('smartCoachPlans')) || [];
+            const datalist = document.getElementById('prevPlans');
+            datalist.innerHTML = plans.map(p => `<option value="${p.title}">`).join('');
+        }
+
+        function handleMediaUpload(input) {
+            const files = Array.from(input.files);
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const type = file.type.startsWith('image/') ? 'image' : 'video';
+                    window.planMediaData.push({ type, url: e.target.result });
+                    renderMediaPreview();
+                };
+                reader.readAsDataURL(file);
+            });
+            input.value = '';
+        }
+
+        function renderMediaPreview() {
+            const container = document.getElementById('mediaPreview');
+            container.innerHTML = window.planMediaData.map((m, idx) => `
+                <div class="media-preview-item">
+                    <button class="media-delete-btn" onclick="removeMedia(${idx})">×</button>
+                    ${m.type === 'image' ? `<img src="${m.url}">` : `<video src="${m.url}"></video>`}
+                </div>
+            `).join('');
+        }
+
+        function removeMedia(idx) {
+            window.planMediaData.splice(idx, 1);
+            renderMediaPreview();
+        }
+
+        function handlePlanSelection(val) {
+            const plans = JSON.parse(localStorage.getItem('smartCoachPlans')) || [];
+            const plan = plans.find(p => p.title === val);
+            if (plan) {
+                document.getElementById('pTitle').value = plan.title;
+                document.getElementById('pDesc').value = plan.desc || '';
+                window.planMediaData = plan.media || [];
+                renderMediaPreview();
+
+                if (plan.questions) {
+                    generateQuestions(plan.questions.length);
+                    document.getElementById('qCount').value = plan.questions.length;
+                    setTimeout(() => {
+                        const qInputs = document.querySelectorAll('.q-input');
+                        const tInputs = document.querySelectorAll('.t-input');
+                        plan.questions.forEach((q, i) => {
+                            if (qInputs[i]) qInputs[i].value = q.text || '';
+                            if (tInputs[i]) {
+                                tInputs[i].value = q.time || '18:00';
+                                tInputs[i].dispatchEvent(new Event('input'));
+                            }
+                        });
+                    }, 50);
+                }
+
+                if (plan.duration) document.getElementById('pDuration').value = plan.duration;
+            }
+        }
+
+        function generateQuestions(count) {
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = '';
+            for (let i = 0; i < count; i++) {
+                const row = document.createElement('div');
+                row.className = 'question-row';
+                row.innerHTML = `
+                    <input type="text" class="form-input q-input" placeholder="اكتب سؤالاً..." style="margin-bottom:0; flex:1;">
+                    <input type="time" class="form-input t-input" value="18:00" style="margin-bottom:0; width:100px; padding:8px; font-weight:bold;">
+                    <span class="info-text">ستصل الرسالة تلقائياً الساعة <b class="time-label">06:00 مساءً</b></span>
+                `;
+
+                const timeIn = row.querySelector('.t-input');
+                const label = row.querySelector('.time-label');
+                timeIn.addEventListener('input', (e) => {
+                    const [h, m] = e.target.value.split(':');
+                    let hour = parseInt(h);
+                    const suffix = hour >= 12 ? 'مساءً' : 'صباحاً';
+                    const displayHour = hour % 12 || 12;
+                    label.innerText = `${displayHour}:${m} ${suffix}`;
+                });
+
+                container.appendChild(row);
+            }
+        }
+
+        function resetForm() {
+            if (confirm('هل تريد البدء في إنشاء خطة جديدة؟')) {
+                document.getElementById('pTitle').value = '';
+                document.getElementById('pDesc').value = '';
+                window.planMediaData = [];
+                renderMediaPreview();
+                generateQuestions(4);
+                document.getElementById('qCount').value = 4;
+            }
+        }
+
+        function saveFullPlan() {
+            const title = document.getElementById('pTitle').value.trim();
+            const desc = document.getElementById('pDesc').value.trim();
+            if (!title) { alert('يرجى تحديد عنوان للخطة'); return; }
+
+            const questions = Array.from(document.querySelectorAll('.question-row')).map(row => ({
+                text: row.querySelector('.q-input').value.trim(),
+                time: row.querySelector('.t-input').value
+            })).filter(q => q.text);
+
+            const duration = document.getElementById('pDuration').value;
+            const me = norm();
+
+            const plan = {
+                id: Date.now(),
+                title,
+                desc,
+                media: window.planMediaData,
+                questions,
+                duration,
+                authorEmail: me.email,
+                authorName: me.name,
+                authorAvatar: me.avatar,
+                authorRole: me.role,
+                timestamp: new Date().toISOString(),
+                type: 'plan',
+                likes: [],
+                comments: []
+            };
+
+            const plans = JSON.parse(localStorage.getItem('smartCoachPlans')) || [];
+            plans.unshift(plan);
+            localStorage.setItem('smartCoachPlans', JSON.stringify(plans));
+
+            const posts = getPosts();
+            posts.unshift(plan);
+            localStorage.setItem('all_posts', JSON.stringify(posts));
+
+            alert('🚀 تم حفظ ونشر الخطة بنجاح!');
+            window.location.href = 'home.html';
+        }
+    </script>
+</body>
+
+</html>

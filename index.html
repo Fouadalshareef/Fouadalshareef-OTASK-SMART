@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة التخطيط - Smart Coach</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./assets/css/style.css">
+    <script src="./assets/js/main.js" defer></script>
+</head>
+
+<body>
+    <div id="sidebar-placeholder"></div>
+
+    <div class="main-container">
+        <div id="header-placeholder"></div>
+
+        <main class="content-padding">
+            <div class="card">
+                <h3
+                    style="margin-bottom: 20px; font-size: 17px; border-bottom: 2px solid var(--border-soft); padding-bottom: 12px;">
+                    تخطيط البرنامج التدريبي</h3>
+                <div style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 700; font-size: 14px;">عنوان
+                        البرنامج</label>
+                    <input type="text" id="pTitle" placeholder="مثلاً: خطة حرق الدهون 30 يوم"
+                        style="width:40%; padding:12px; border-radius:12px; border:1px solid var(--border-soft); background:#ffffff;    margin-right: 5px;">
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 700; font-size: 14px;">وصف
+                        البرنامج</label>
+                    <textarea id="pDesc" placeholder="اشرح هدف البرنامج والمستهدفين..." style="width:50%; padding:12px; border-radius:12px; border:1px solid var(--border-soft); background:#ffffff;    margin-right: 5px;
+ min-height:80px;"></textarea>
+                </div>
+
+                <h4 style="margin:25px 0 12px; font-size:15px;">الجدول اليومي</h4>
+                <div id="tasksList" style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px;">
+                </div>
+                <button class="btn" onclick="addTask()"
+                    style="background:#f8faff; border:1px solid var(--border-soft); font-size: 13px; padding: 8px 15px; border-radius: 10px; cursor: pointer;">+
+                    إضافة مهمة</button>
+
+                <div
+                    style="text-align: left; margin-top: 30px; border-top: 2px solid var(--border-soft); padding-top: 20px;">
+                    <button class="btn-glass" onclick="savePlan()">حفظ ونشر الخطة</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            loadComponents('plans');
+            loadPlan();
+        });
+
+        function addTask(val = '') {
+            const list = document.getElementById('tasksList');
+            const div = document.createElement('div');
+            div.style.display = 'flex';
+            div.style.gap = '10px';
+            div.innerHTML = `
+                <input type="text" class="task-input" value="${val}" placeholder="أدخل المهمة..." style="flex:1; padding:10px; border-radius:10px; border:1px solid #eef2ff;">
+                <button onclick="this.parentElement.remove()" style="background:none; border:none; color:var(--danger); cursor:pointer;">🗑️</button>
+            `;
+            list.appendChild(div);
+        }
+
+        function savePlan() {
+            const title = document.getElementById('pTitle').value.trim();
+            const desc = document.getElementById('pDesc').value.trim();
+            const tasks = Array.from(document.querySelectorAll('.task-input')).map(i => ({ text: i.value.trim() })).filter(t => t.text);
+            if (!title) { alert('يرجى إدخال عنوان'); return; }
+
+            const plan = { id: Date.now(), title, desc, tasks, authorEmail: currentUser.email, authorName: currentUser.name, authorAvatar: currentUser.avatar, timestamp: new Date().toISOString(), type: 'plan' };
+            const plans = JSON.parse(localStorage.getItem('smartCoachPlans')) || [];
+            const idx = plans.findIndex(p => p.authorEmail === currentUser.email);
+            if (idx > -1) plans[idx] = plan;
+            else plans.push(plan);
+            localStorage.setItem('smartCoachPlans', JSON.stringify(plans));
+
+            const posts = getPosts();
+            posts.unshift(plan);
+            savePosts(posts);
+
+            alert('تم نشر الخطة بنجاح!');
+            window.location.href = 'home.html';
+        }
+
+        function loadPlan() {
+            const plans = JSON.parse(localStorage.getItem('smartCoachPlans')) || [];
+            const plan = plans.find(p => p.authorEmail === currentUser.email);
+            if (plan) {
+                document.getElementById('pTitle').value = plan.title;
+                document.getElementById('pDesc').value = plan.desc;
+                document.getElementById('tasksList').innerHTML = '';
+                plan.tasks.forEach(t => addTask(t.text));
+            } else {
+                addTask();
+            }
+        }
+    </script>
+</body>
+
+</html>

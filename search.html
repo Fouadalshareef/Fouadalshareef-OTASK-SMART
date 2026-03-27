@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>البحث - Smart Coach</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <script src="assets/js/main.js" defer></script>
+    <style>
+        :root {
+            --primary-blue: #4361ee;
+            --bg-light: #f8faff;
+            --text-dark: #2b3674;
+            --text-muted: #a3aed0;
+            --border-soft: #e2e8f0;
+            --white: #ffffff;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            font-family: 'Cairo', sans-serif;
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        .search-page-wrapper {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* الجزء العلوي - زر الرجوع */
+        .header-section {
+            width: 100%;
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 50px;
+        }
+
+        .back-pill-btn {
+            background: var(--white);
+            border: 1px solid #eef2f6;
+            padding: 8px 16px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+            color: var(--primary-blue);
+            font-weight: 700;
+            font-size: 13px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+            margin-left: -300px;
+
+        }
+
+        .back-pill-btn:hover {
+            background: #f0f7ff;
+            transform: translateY(-2px);
+        }
+
+        /* صندوق البحث المركزي */
+        .search-main-container {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .search-input-pill {
+            width: 100%;
+            background: var(--white);
+            border: 1px solid #edf2f7;
+            border-radius: 20px;
+            padding: 18px 30px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.02);
+            transition: 0.3s;
+        }
+
+        .search-input-pill:focus-within {
+            box-shadow: 0 15px 50px rgba(67, 97, 238, 0.08);
+            border-color: #d1dcff;
+        }
+
+        #searchBox {
+            width: 100%;
+            border: none;
+            background: none;
+            outline: none;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-dark);
+            font-family: 'Cairo', sans-serif;
+        }
+
+        #searchBox::placeholder {
+            color: #a3aed0;
+            font-weight: 600;
+        }
+
+        /* الحالة الفارغة المطابقة للصورة */
+        .empty-state-box {
+            width: 100%;
+            max-width: 500px;
+            aspect-ratio: 2 / 1;
+            border: 2px dashed #d1d9e2;
+            border-radius: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 40px;
+            background: transparent;
+        }
+
+        .empty-state-box h2 {
+            font-size: 20px;
+            font-weight: 800;
+            color: #707eae;
+            margin: 0 0 10px 0;
+        }
+
+        .empty-state-box p {
+            font-size: 14px;
+            color: #a3aed0;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        /* نتائج البحث */
+        .results-container {
+            width: 100%;
+            max-width: 700px;
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .result-title {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--primary-blue);
+            margin: 20px 0 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .result-title::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: #eee;
+        }
+
+        .item-card {
+            background: white;
+            padding: 16px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .item-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            border-color: #d1dcff;
+        }
+
+        .rank-tag {
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-weight: 700;
+            margin-right: auto;
+        }
+
+        .tag-friend {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .tag-coach {
+            background: #fffbeb;
+            color: #d97706;
+        }
+
+        .tag-mine {
+            background: #f0fdf4;
+            color: #16a34a;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="search-page-wrapper">
+        <!-- Header -->
+        <div class="header-section">
+            <button class="back-pill-btn" onclick="history.back()">
+                <span style="font-size: 18px; margin-top: -2px;">→</span>
+                الرجوع للخلف
+            </button>
+        </div>
+
+        <!-- Main Search Logic -->
+        <div class="search-main-container">
+            <div class="search-input-pill">
+                <input type="text" id="searchBox" placeholder="ما الذي تبحث عنه اليوم؟" autofocus
+                    oninput="debounceSearch()">
+            </div>
+
+            <div id="resultsArea" style="width: 100%;">
+                <!-- Default Placeholder -->
+                <div class="empty-state-box">
+                    <h2>اكتشف الأصدقاء، المنشورات</h2>
+                    <p>اكتب للبدء</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let searchTimer;
+        function debounceSearch() {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(performSearch, 300);
+        }
+
+        function performSearch() {
+            const query = document.getElementById('searchBox').value.trim().toLowerCase();
+            const resultsArea = document.getElementById('resultsArea');
+
+            if (query.length < 2) {
+                resultsArea.innerHTML = `
+                    <div class="empty-state-box">
+                        <h2>اكتشف الأصدقاء، المنشورات</h2>
+                        <p>اكتب للبدء</p>
+                    </div>`;
+                return;
+            }
+
+            const me = norm();
+            const allUsers = JSON.parse(localStorage.getItem('smartCoachUsers')) || [];
+            const allPosts = JSON.parse(localStorage.getItem('all_posts')) || [];
+            const myRels = JSON.parse(localStorage.getItem(`smartCoachRelations_${me.email}`)) || { following: [] };
+
+            // Rank Users
+            let users = allUsers.filter(u => u.email !== me.email && (u.name.toLowerCase().includes(query) || u.email.toLowerCase().includes(query)))
+                .map(u => {
+                    let type = 'مستخدم';
+                    let score = 10;
+                    if (myRels.following.includes(u.email)) { type = 'صديق'; score = 100; }
+                    else if (u.role === 'coach' || u.role === 'teacher') { type = 'مدرب'; score = 50; }
+                    return { ...u, type, score };
+                }).sort((a, b) => b.score - a.score);
+
+            // Rank Posts
+            let posts = allPosts.filter(p => (p.content || '').toLowerCase().includes(query))
+                .map(p => {
+                    let type = 'عام';
+                    let score = 10;
+                    if (p.authorEmail === me.email) { type = 'منشوراتي'; score = 1000; }
+                    else if (myRels.following.includes(p.authorEmail)) { type = 'الأصدقاء'; score = 500; }
+                    return { ...p, type, score };
+                }).sort((a, b) => b.score - a.score);
+
+            let html = '<div class="results-container">';
+
+            if (users.length > 0) {
+                html += '<div class="result-title">الحسابات والأشخاص</div>';
+                users.forEach(u => {
+                    const tagClass = u.type === 'صديق' ? 'tag-friend' : (u.type === 'مدرب' ? 'tag-coach' : '');
+                    const avatar = u.avatar ? `<img src="${u.avatar}" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">` : u.name.charAt(0);
+                    html += `
+                        <div class="item-card" onclick="window.location.href='profile.html?email=${u.email}'">
+                            <div class="user-avatar-global" style="width:45px; height:45px; font-size:16px;">${avatar}</div>
+                            <div>
+                                <div style="font-weight:800; font-size:15px;">${u.name}</div>
+                                <div style="font-size:11px; color:#a3aed0;">${u.email}</div>
+                            </div>
+                            <span class="rank-tag ${tagClass}">${u.type}</span>
+                        </div>`;
+                });
+            }
+
+            if (posts.length > 0) {
+                html += '<div class="result-title">المنشورات والمحتوى</div>';
+                posts.forEach(p => {
+                    const tagClass = p.type === 'منشوراتي' ? 'tag-mine' : (p.type === 'الأصدقاء' ? 'tag-friend' : '');
+                    html += `
+                        <div class="item-card" onclick="window.location.href='home.html'" style="display:block;">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                                <span style="font-size:12px; font-weight:800;">${p.authorName}</span>
+                                <span class="rank-tag ${tagClass}">${p.type}</span>
+                            </div>
+                            <p style="margin:0; font-size:14px; color:#4a5568;">${p.content.substring(0, 150)}...</p>
+                        </div>`;
+                });
+            }
+
+            if (users.length === 0 && posts.length === 0) {
+                html += '<div style="text-align:center; padding:50px; color:#a3aed0;">لا توجد نتائج مطابقة</div>';
+            }
+
+            html += '</div>';
+            resultsArea.innerHTML = html;
+        }
+    </script>
+</body>
+
+</html>

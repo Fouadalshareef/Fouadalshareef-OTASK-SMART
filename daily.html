@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الجدول اليومي والتقدم - Smart Coach</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <script src="assets/js/main.js" defer></script>
+    <script src="assets/js/engine.js" defer></script>
+    <style>
+        .daily-grid {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .stats-header {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: var(--card-shadow);
+            border-right: 5px solid var(--primary-blue);
+        }
+
+        .progress-bar-inner {
+            height: 100%;
+            background: linear-gradient(to left, var(--primary-blue), #60a5fa);
+            border-radius: 10px;
+            transition: 1s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Questions Section */
+        .q-section {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: var(--card-shadow);
+            margin-top: 30px;
+            border: 1px solid var(--border-soft);
+        }
+
+        .question-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            transition: 0.3s;
+        }
+
+        .question-card.answered {
+            border-color: #10b981;
+            background: #f0fdf4;
+        }
+
+        .q-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .q-title {
+            font-weight: 800;
+            color: #1e293b;
+            font-size: 15.5px;
+        }
+
+        .ans-btns {
+            display: flex;
+            gap: 10px;
+        }
+
+        .ans-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 12px;
+            border: 2px solid #e2e8f0;
+            background: white;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+            text-align: center;
+            font-family: inherit;
+        }
+
+        .ans-btn.yes:hover, .ans-btn.yes.active {
+            border-color: #10b981;
+            background: #10b981;
+            color: white;
+        }
+
+        .ans-btn.no:hover, .ans-btn.no.active {
+            border-color: #ef4444;
+            background: #ef4444;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="sidebar-placeholder"></div>
+    <div class="main-container">
+        <div id="header-placeholder"></div>
+        <main class="content-padding">
+            <div class="daily-grid" id="dailyContent">
+                <!-- Loading State -->
+                <div style="text-align:center; padding:100px;">
+                    <p style="margin-top:20px; color:var(--m); font-weight:700;">جاري تحميل جدولك اليومي...</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const DURATION_MAP = { 'day': 1, 'week': 7, '2weeks': 14, '3weeks': 21, 'month': 30 };
+        let isCompExpanded = false;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadComponents('daily');
+            setTimeout(renderDailyTasks, 150);
+        });
+
+        function renderDailyTasks() {
+            const me = norm();
+            const rels = JSON.parse(localStorage.getItem(`smartCoachRelations_${me.email}`)) || {};
+            
+            if (!rels.activePlan) {
+                renderEmptyState();
+                return;
+            }
+
+            const plans = JSON.parse(localStorage.getItem('smartCoachPlans')) || [];
+            const plan = plans.find(p => p.id == rels.activePlan);
+            
+            if (!plan) {
+                renderEmptyState();
+                return;
+            }
+
+            const container = document.getElementById('dailyContent');
+            const progressData = getProgressData(me.email, plan.id);
+            const totalPercent = calculateTotalProgress(plan, progressData);
+
+            container.innerHTML = `
+                <!-- Competition Card (Top) -->
+                <div class="comp-card-top ${isCompExpanded ? 'expanded' : ''}" onclick="toggleCompCard()">
+                    <div class="collapse-indicator">▼</div>
+                    <div style="display:flex; align-items:center; gap:15px; margin-bottom:${isCompExpanded ? '20px' : '0'};">
+                        <div style="width:55px; height:55px; background:rgba(255,255,255,0.2); border-radius:15px; display:flex; align-items:center; justify-content:center; font-size:28px; box-shadow:0 5px 15px rgba(0,0,0,0.1);">🏆</div>
+                        <div>
+                            <div class="comp-badge" onclick="event.stopPropagation(); openPlanDetailsModal()">تفاصيل البرنامج ℹ️</div>
+                            <h3 class="plan-title-nav" onclick="event.stopPropagation(); openPlanDetailsModal()">${plan.title}</h3>
+                        </div>
+                    </div>
+                    
+                    ${isCompExpanded ? `
+                        <div class="fade-in" style="border-top:1px solid rgba(255,255,255,0.15); padding-top:20px; margin-top:20px;">
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-bottom:20px;">
+                                <div style="background:rgba(255,255,255,0.12); padding:15px; border-radius:15px;">
+                                    <small style="opacity:0.8; font-size:11px; display:block; margin-bottom:4px;">المدرب الموجه</small>
+                                    <div style="font-weight:800; font-size:14px;">${plan.authorName}</div>
+                                </div>
+                                <div style="background:rgba(255,255,255,0.12); padding:15px; border-radius:15px;">
+                                    <small style="opacity:0.8; font-size:11px; display:block; margin-bottom:4px;">إنجازك حتى الآن</small>
+                                    <div style="font-weight:800; font-size:14px;">${totalPercent.toFixed(1)}%</div>
+                                </div>
+                            </div>
+                            <button class="btn-glass" style="width:100%; padding:15px; background:white; color:#1e40af; border:none; font-weight:800; box-shadow:0 8px 15px rgba(0,0,0,0.1);" onclick="event.stopPropagation(); window.location.href='Race.html'">دخول ساحة المنافسة</button>
+                        </div>
+                    ` : ''}
+                </div>
+
+                <div class="stats-header" style="margin-top:20px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+                        <div>
+                           <h2 style="font-size:17px; color:#1e293b; margin:0; font-weight:800;">تتبع المهام والتقدم</h2>
+                           <small style="color:var(--m); font-weight:700;">أجب على الأسئلة لزيادة نقاطك</small>
+                        </div>
+                        <div style="text-align:left;">
+                            <span style="font-size:24px; font-weight:900; color:var(--primary-blue);">${totalPercent.toFixed(1)}%</span>
+                        </div>
+                    </div>
+                    <div style="height:10px; background:#f1f5f9; border-radius:10px; overflow:hidden;">
+                        <div class="progress-bar-inner" style="width: ${totalPercent}%;"></div>
+                    </div>
+                </div>
+
+                <div class="q-section">
+                    <h3 style="margin:0 0 25px; font-size:17px; color:#1e293b; font-weight:800; border-right:4px solid var(--primary-blue); padding-right:12px;">أسئلة تتبع تقدمك لليوم</h3>
+                    <div id="questionsArea">
+                        ${(plan.questions || []).map((q, idx) => {
+                            const answer = getAnswerForToday(progressData, idx);
+                            return `
+                                <div class="question-card ${answer ? 'answered' : ''}">
+                                    <div class="q-header">
+                                        <div class="q-title">${q.text}</div>
+                                        <div style="font-size:12px; color:var(--m); font-weight:700; background:#f1f5f9; padding:4px 10px; border-radius:8px;">${formatTime(q.time)}</div>
+                                    </div>
+                                    <div class="ans-btns">
+                                        <button class="ans-btn yes ${answer === 'yes' ? 'active' : ''}" onclick="saveAnswer('${me.email}', ${plan.id}, ${idx}, 'yes')">نعم ✅</button>
+                                        <button class="ans-btn no ${answer === 'no' ? 'active' : ''}" onclick="saveAnswer('${me.email}', ${plan.id}, ${idx}, 'no')">لا ❌</button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleCompCard() {
+            isCompExpanded = !isCompExpanded;
+            renderDailyTasks();
+        }
+
+        function openPlanDetailsModal() {
+            const me = norm();
+            const rels = JSON.parse(localStorage.getItem(`smartCoachRelations_${me.email}`)) || {};
+            if (!rels.activePlan) return;
+
+            const plans = JSON.parse(localStorage.getItem('smartCoachPlans')) || [];
+            const plan = plans.find(p => p.id == rels.activePlan);
+            if (!plan) return;
+
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.style.display = 'flex';
+            modal.innerHTML = `
+                <div class="modal-card details-modal">
+                    <div class="details-header">
+                        <h3 style="margin:0; font-size:18px;">${plan.title}</h3>
+                        <button onclick="this.closest('.modal-overlay').remove()" style="background:none; border:none; color:white; font-size:24px; cursor:pointer;">&times;</button>
+                    </div>
+                    <div class="details-body">
+                        <div class="details-desc">${plan.desc || 'لا يوجد وصف متاح.'}</div>
+                        ${plan.media && plan.media.length > 0 ? `
+                            <h4 style="margin:0 0 15px; font-size:15px; color:#1e293b;">الوسائط المرفقة:</h4>
+                            <div class="details-media-grid">
+                                ${plan.media.map(m => `
+                                    <div class="details-media-item" onclick="openLightbox('${m.url}', '${m.type}')">
+                                        ${m.type === 'image' ? `<img src="${m.url}">` : `<video src="${m.url}"></video>`}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function renderEmptyState() {
+            document.getElementById('dailyContent').innerHTML = `
+                <div class="card" style="text-align: center; padding: 60px;">
+                    <div style="font-size: 50px; margin-bottom: 20px;">🏆</div>
+                    <h3 style="color: var(--text-dark); margin-bottom: 10px;">لا توجد مسابقة نشطة حالياً</h3>
+                    <p style="color: var(--m); font-size:14px; max-width:400px; margin:0 auto 20px;">انضم إلى فريق أحد المدربين واشترك في تحدياتهم لتظهر مهامك هنا.</p>
+                    <button class="btn-glass" onclick="window.location.href='explore.html'" style="margin-top: 20px; background: var(--primary-blue); color: white; padding:15px 40px; font-weight:800;">استكشف المدربين</button>
+                </div>
+            `;
+        }
+
+        function getProgressData(userEmail, planId) {
+            const key = `smartCoachProgress_${userEmail}_${planId}`;
+            return JSON.parse(localStorage.getItem(key)) || { answers: {} };
+        }
+
+        function getAnswerForToday(data, qIdx) {
+            const today = new Date().toISOString().split('T')[0];
+            const dayAnswers = data.answers[today] || {};
+            return dayAnswers[qIdx];
+        }
+
+        function saveAnswer(userEmail, planId, qIdx, value) {
+            const key = `smartCoachProgress_${userEmail}_${planId}`;
+            const data = getProgressData(userEmail, planId);
+            const today = new Date().toISOString().split('T')[0];
+            
+            if (!data.answers[today]) data.answers[today] = {};
+            
+            if (data.answers[today][qIdx] === value) delete data.answers[today][qIdx];
+            else data.answers[today][qIdx] = value;
+
+            localStorage.setItem(key, JSON.stringify(data));
+            
+            const plans = JSON.parse(localStorage.getItem('smartCoachPlans')) || [];
+            const plan = plans.find(p => p.id == planId);
+            
+            if (plan && typeof updateRacerProgress === 'function') {
+                const stats = calculateDetailedProgress(plan, data);
+                // We update squares (total answers), days (day count), and progress (0-100%)
+                updateRacerProgress(plan.authorEmail, userEmail, { 
+                    squares: stats.squares,
+                    days: stats.days,
+                    progress: stats.percent,
+                    // If progress reached 100%, we could increment points (medals) if not already done
+                    points: stats.percent >= 100 ? 1 : 0 
+                });
+            }
+
+            renderDailyTasks();
+            if (typeof updateDailyBadge === 'function') updateDailyBadge();
+        }
+
+        function calculateDetailedProgress(plan, progressData) {
+            const totalDays = DURATION_MAP[plan.duration] || 7;
+            const qPerDay = (plan.questions || []).length;
+            const totalPossible = totalDays * qPerDay;
+            
+            let totalAnswers = 0;
+            const uniqueDays = Object.keys(progressData.answers).length;
+            
+            Object.values(progressData.answers).forEach(dayMap => {
+                totalAnswers += Object.keys(dayMap).length;
+            });
+
+            const percent = totalPossible > 0 ? (totalAnswers / totalPossible) * 100 : 0;
+            
+            return {
+                squares: totalAnswers,
+                days: uniqueDays || 1,
+                percent: Math.min(percent, 100)
+            };
+        }
+
+        function calculateTotalProgress(plan, progressData) {
+            return calculateDetailedProgress(plan, progressData).percent;
+        }
+
+        function formatTime(t) {
+            if (!t) return '06:00 م';
+            const [h, m] = t.split(':');
+            const hour = parseInt(h);
+            const suffix = hour >= 12 ? 'م' : 'ص';
+            const displayH = hour % 12 || 12;
+            return `${displayH}:${m} ${suffix}`;
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,51 @@
+<!-- PWA Manifest Link added to unified header -->
+<link rel="manifest" href="manifest.json">
+<header class="top-header">
+    <div class="header-left" style="display: flex; align-items: center; gap: 10px;">
+        <button class="icon-btn mobile-menu-btn" onclick="toggleMobileSidebar()" style="display: none;" title="القائمة">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+        </button>
+        <h1 id="pageTitle">الصفحة الرئيسية</h1>
+    </div>
+    <div class="icons">
+        <div class="notification-container" style="order: -1;">
+        </div>
+        <div id="searchWrapper" style="display:none; transition: 0.3s; margin-left:10px;">
+            <div class="search-bar" style="width: 200px;">
+                <input type="text" id="searchInput" placeholder="ابحث..."
+                    oninput="if(typeof searchFeed === 'function') searchFeed()">
+            </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px;">
+
+            <div class="notification-container">
+                <button class="icon-btn" id="notifBtn" onclick="toggleNotifications()" title="الإشعارات">
+                    <img src="pic/notifications.svg" style="width:20px; height:20px;">
+                    <span class="notification-badge" id="notifBadge" style="display: none;">0</span>
+                </button>
+                <div class="notification-dropdown" id="notifDropdown">
+                    <div class="notif-header">
+                        <span>الإشعارات</span>
+                        <button onclick="markAllNotifsRead()"
+                            style="background:none; border:none; color:var(--primary-blue); cursor:pointer;">الكل</button>
+                    </div>
+                    <div class="notif-list" id="notifList"></div>
+                </div>
+            </div>
+
+            <button class="icon-btn" onclick="alert('Messages coming soon')" title="الرسائل">
+                <img src="pic/Messages.svg" style="width:20px; height:20px;">
+            </button>
+
+            <button class="icon-btn" onclick="toggleSearch()" title="بحث">
+                <img src="pic/Search.svg" style="width:20px; height:20px;">
+            </button>
+
+        </div>
+    </div>
+    </div>
+</header>

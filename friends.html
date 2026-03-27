@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الأصدقاء - Smart Coach</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <script src="assets/js/main.js" defer></script>
+</head>
+<body>
+    <div id="sidebar-placeholder"></div>
+    <div class="main-container">
+        <div id="header-placeholder"></div>
+        <main class="content-padding">
+            <!-- Grid Layout for equal containers -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; max-width:1200px; margin:30px auto; padding:0 20px;">
+                
+                <!-- Friends Container -->
+                <div class="card" style="padding:25px; border-radius:15px; border:none; box-shadow:0 10px 40px rgba(0,0,0,0.03); min-height:600px;">
+                    <h3 style="margin-bottom: 30px; font-size: 18px; font-weight:800; border-right: 4px solid var(--primary-blue); padding-right: 15px;">الأصدقاء</h3>
+                    <div id="friendsList" class="friends-grid-system"></div>
+                </div>
+
+                <!-- Suggestions Container -->
+                <div class="card" style="padding:25px; border-radius:15px; border:none; box-shadow:0 10px 40px rgba(0,0,0,0.03); min-height:600px;">
+                    <h3 style="margin-bottom: 30px; font-size: 18px; font-weight:800; border-right: 4px solid var(--accent-purple); padding-right: 15px;">اقتراحات الصداقه</h3>
+                    <div id="peopleList" class="friends-grid-system"></div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            loadComponents('friends');
+            setTimeout(renderFriendsLists, 150);
+        });
+
+        function renderFriendsLists() {
+            const allUsers = JSON.parse(localStorage.getItem('smartCoachUsers')) || [];
+            const me = norm();
+            const friendsEmails = JSON.parse(localStorage.getItem(`smartCoachFriends_${me.email}`)) || [];
+            const fl = document.getElementById('friendsList');
+            const pl = document.getElementById('peopleList');
+
+            const currentFriends = allUsers.filter(u => friendsEmails.includes(u.email));
+            const others = allUsers.filter(u => u.email !== me.email && !friendsEmails.includes(u.email));
+
+            const mapUser = (u, isFriend) => `
+                <div class="friend-item-minimal">
+                    <div class="user-avatar-global" style="width:70px; height:70px; font-size:24px; border: 3px solid white; box-shadow: 0 5px 15px rgba(0,0,0,0.08);">${getAvatarContent(u.name, u.avatar)}</div>
+                    <div style="width:100%; overflow:hidden;">
+                        <h4 style="font-size: 13px; font-weight:700; color:var(--text-dark); white-space:nowrap; text-overflow:ellipsis;">${u.name}</h4>
+                    </div>
+                    <div class="friend-actions-hover">
+                        ${isFriend ? 
+                            `<button class="btn-friend-action secondary" onclick="openChatWith('${u.email}', event)">مراسلة</button>
+                             <button class="btn-friend-action danger" onclick="toggleFriend('${u.email}', event)">إلغاء الصداقة</button>` : 
+                            `<button class="btn-friend-action primary" onclick="toggleFriend('${u.email}', event)">طلب صداقة</button>
+                             <button class="btn-friend-action secondary" onclick="openChatWith('${u.email}', event)">مراسلة</button>`
+                        }
+                    </div>
+                </div>`;
+
+            fl.innerHTML = currentFriends.length ? currentFriends.map(u => mapUser(u, true)).join('') : '<p style="color:var(--m); text-align:center; padding:20px; grid-column:1/-1;">لا يوجد أصدقاء حالياً.</p>';
+            pl.innerHTML = others.length ? others.map(u => mapUser(u, false)).join('') : '<p style="color:var(--m); text-align:center; padding:20px; grid-column:1/-1;">لا توجد اقتراحات حالياً.</p>';
+        }
+
+        function toggleFriend(email, event) {
+            if(event) event.stopPropagation();
+            const me = norm();
+            const friends = JSON.parse(localStorage.getItem(`smartCoachFriends_${me.email}`)) || [];
+            const idx = friends.indexOf(email);
+            if (idx > -1) {
+                friends.splice(idx, 1);
+            } else {
+                friends.push(email);
+                // SEND NOTIFICATION TO THE OTHER USER
+                if (typeof sendNotification === 'function') {
+                    sendNotification(email, 'friend_request', { from: me.name, fromEmail: me.email });
+                }
+            }
+            localStorage.setItem(`smartCoachFriends_${me.email}`, JSON.stringify(friends));
+            renderFriendsLists();
+        }
+
+        function openChatWith(email, event) {
+            if(event) event.stopPropagation();
+            if (typeof openChatWindow === 'function') {
+                openChatWindow(email);
+            }
+        }
+    </script>
+</body>
+</html>

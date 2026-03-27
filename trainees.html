@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الأعضاء - Smart Coach</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <script src="assets/js/main.js" defer></script>
+</head>
+<body>
+    <div id="sidebar-placeholder"></div>
+    <div class="main-container">
+        <div id="header-placeholder"></div>
+        <main class="content-padding">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 25px; max-width:1200px; margin:20px auto; padding:0 20px;">
+                <div class="card">
+                    <h3 style="margin-bottom: 20px; font-size: 16px; border-bottom: 2px solid var(--border-soft); padding-bottom: 10px;">المشتركون</h3>
+                    <div id="traineesList" style="display: flex; flex-direction: column; gap: 12px;"></div>
+                </div>
+                <div class="card">
+                    <h3 style="margin-bottom: 20px; font-size: 16px; border-bottom: 2px solid var(--border-soft); padding-bottom: 10px;">المتابعون</h3>
+                    <div id="followersList" style="display: flex; flex-direction: column; gap: 12px;"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            loadComponents('members');
+            setTimeout(renderTrainees, 100);
+        });
+
+        function renderTrainees() {
+            const allUsers = JSON.parse(localStorage.getItem('smartCoachUsers')) || [];
+            const tl = document.getElementById('traineesList');
+            const fl = document.getElementById('followersList');
+            const me = norm();
+
+            const trainees = allUsers.filter(u => {
+                const rels = JSON.parse(localStorage.getItem(`smartCoachRelations_${u.email}`)) || {};
+                return rels.joined === me.id;
+            });
+
+            const followers = allUsers.filter(u => {
+                const rels = JSON.parse(localStorage.getItem(`smartCoachRelations_${u.email}`)) || {following:[]};
+                return rels.following.includes(me.id);
+            });
+
+            const mapUser = u => `
+                <div style="display: flex; align-items: center; gap: 12px; padding: 12px; background: #f8faff; border-radius: 12px; border: 1px solid #eef2ff;">
+                    <div class="user-avatar-global" style="width:40px; height:40px;">${u.avatar && u.avatar.length > 5 ? `<img src="${u.avatar}">` : u.name.charAt(0)}</div>
+                    <div><h4 style="font-size: 14px;">${u.name}</h4><small style="color: var(--m); font-size: 11px;">${u.role==='coach'?'مدرب':'متدرب'}</small></div>
+                </div>`;
+
+            tl.innerHTML = trainees.length ? trainees.map(mapUser).join('') : '<p style="text-align:center; color:var(--m);">لا يوجد مشتركين حالياً.</p>';
+            fl.innerHTML = followers.length ? followers.map(mapUser).join('') : '<p style="text-align:center; color:var(--m);">لا يوجد متابعون حالياً.</p>';
+        }
+    </script>
+</body>
+</html>

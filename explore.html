@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دليل الكوادر التدريبية - Smart Coach</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <script src="assets/js/main.js" defer></script>
+    <script src="assets/js/engine.js" defer></script>
+</head>
+
+<body>
+    <div id="sidebar-placeholder"></div>
+    <div class="main-container">
+        <div id="header-placeholder"></div>
+        <main class="content-padding">
+            <div id="coachGrid"
+                style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; max-width:1200px; margin:20px auto; padding:0 20px;">
+            </div>
+        </main>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            loadComponents('explore');
+            setTimeout(renderCoaches, 200);
+        });
+
+        function renderCoaches() {
+            const grid = document.getElementById('coachGrid');
+            const me = norm();
+
+            // Fetch dynamic experts from users list
+            const allUsers = JSON.parse(localStorage.getItem('smartCoachUsers')) || [];
+            const dynamicExperts = allUsers
+                .filter(u => (u.role === 'coach' || u.role === 'teacher') && u.email !== me.email)
+                .map(u => ({
+                    id: u.email,
+                    name: u.name,
+                    email: u.email,
+                    specialization: u.specialization || 'مختص جديد',
+                    expertDescription: u.expertDescription || 'خبير في مجاله، مستعد لمساعدتك في تحقيق أهدافك.',
+                    avatar: u.avatar
+                }));
+
+            const coaches = [...dynamicExperts];
+            const rels = JSON.parse(localStorage.getItem(`smartCoachRelations_${me.email}`)) || { following: [], joined: null };
+
+            if (coaches.length === 0) {
+                grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; padding:50px; color:var(--m);">لا يوجد خبراء حالياً.</div>';
+                return;
+            }
+
+            grid.innerHTML = coaches.map(c => {
+                const isFollowing = rels.following.includes(c.id);
+                const isJoined = rels.joined === c.id;
+                const avatarCode = c.avatar && c.avatar.length > 5 ? `<img src="${c.avatar}">` : c.name.charAt(0);
+
+                return `
+                    <div class="card fade-in" style="text-align:center; padding:30px; display:flex; flex-direction:column; cursor:pointer;" onclick="window.location.href='profile.html?email=${c.email}'">
+                        <div class="user-avatar-global" style="width:80px; height:80px; margin:0 auto 20px; font-size:30px; flex-shrink:0;">
+                            ${avatarCode}
+                        </div>
+                        <h4 style="margin: 0; font-weight:800; font-size:16px; color:var(--text-dark);">${c.name}</h4>
+                        <p style="color:var(--primary-blue); font-size:12px; margin:5px 0 15px; font-weight:700;">${c.specialization}</p>
+                        
+                        <div style="font-size:12px; color:#4b5563; background:#f8fafc; padding:12px; border-radius:10px; margin-bottom:20px; line-height:1.6; text-align:right; flex:1;">
+                            <strong style="display:block; margin-bottom:5px; color:#1e40af; font-size:11px;">الخبرة والشهادات:</strong>
+                            ${c.expertDescription}
+                        </div>
+
+                        <div style="display:flex; flex-direction:column; gap:10px;" onclick="event.stopPropagation()">
+                            <button class="btn-glass" style="width:100%; font-size:13px;" onclick="handleFollow('${c.id}')">
+                                ${isFollowing ? 'إلغاء المتابعة ' : 'متابعة '}
+                            </button>
+                            <button class="btn-glass" style="width:100%; font-size:13px; border-color:${isJoined ? '#10b981' : ''}; color:${isJoined ? '#10b981' : ''};" onclick="handleJoin('${c.id}', '${c.email}')">
+                                ${isJoined ? 'تم الاشتراك ' : 'انضم الآن '}
+                            </button>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        function handleFollow(id) { toggleFollow(id); renderCoaches(); }
+        function handleJoin(id, email) { toggleJoin({ id, email }); renderCoaches(); alert('تم الاشتراك بنجاح!'); }
+    </script>
+</body>
+
+</html>
